@@ -74,7 +74,7 @@ class AutomationService : AccessibilityService() {
     @Volatile private var jobActive = false
     @Volatile private var stopRequested = false
 
-    private val mainHandler = Handler(Looper.getMainLooper())
+    internal val mainHandler = Handler(Looper.getMainLooper())
 
     // The small Start / Stop bar shown over the game.
     private var panelView: View? = null
@@ -1050,7 +1050,7 @@ class AutomationService : AccessibilityService() {
 
     // ---- the custom list: clicks, swipes, holds, waits and the app's own steps ----
 
-    private fun screenSize(): Pair<Int, Int> =
+    internal fun screenSize(): Pair<Int, Int> =
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             val b = (getSystemService(WINDOW_SERVICE) as WindowManager).maximumWindowMetrics.bounds
             Pair(b.width(), b.height())
@@ -1118,7 +1118,8 @@ class AutomationService : AccessibilityService() {
                 if (!ok) {
                     finishRun(false, "Step ${i + 1}: $message")
                 } else {
-                    mainHandler.postDelayed({ act(loop, i + 1) }, MsRange(a.waitMin, a.waitMax).pick())
+                    val next = if (message == "skip") i + 1 + a.skip else i + 1
+                    mainHandler.postDelayed({ act(loop, next) }, MsRange(a.waitMin, a.waitMax).pick())
                 }
             }
         }
@@ -1160,6 +1161,19 @@ class AutomationService : AccessibilityService() {
                     next(ok, "the hold was interrupted")
                 }
                 ActionType.WAIT -> mainHandler.postDelayed({ next(true, "") }, hold)
+                ActionType.IF -> find(a.target) { p -> onDone(true, if (p == null) "skip" else "") }
+                ActionType.FIND -> {
+                    val until = SystemClock.uptimeMillis() + 10_000L
+                    fun look() {
+                        find(a.target) { p ->
+                            if (stopRequested) onDone(false, "Stopped")
+                            else if (p != null) holdFor(p.x.toFloat(), p.y.toFloat(), hold) { ok -> next(ok, "the press was interrupted") }
+                            else if (SystemClock.uptimeMillis() > until) onDone(false, "not found on screen")
+                            else mainHandler.postDelayed({ look() }, 500L)
+                        }
+                    }
+                    look()
+                }
                 ActionType.SORT, ActionType.MERGE, ActionType.SUMMON -> runFeature(a.type) { ok, message ->
                     next(ok, message)
                 }
@@ -1173,7 +1187,7 @@ class AutomationService : AccessibilityService() {
      * to about a minute, so the hold is built from back-to-back pieces of one press, as the summon hold is.
      */
     @SuppressLint("NewApi")
-    private fun holdFor(x: Float, y: Float, totalMs: Long, onDone: (Boolean) -> Unit) {
+    internal fun holdFor(x: Float, y: Float, totalMs: Long, onDone: (Boolean) -> Unit) {
         val started = SystemClock.uptimeMillis()
         var last: GestureDescription.StrokeDescription? = null
 
@@ -1338,7 +1352,7 @@ class AutomationService : AccessibilityService() {
         if (!any) toast("No taps, swipes or holds yet. Add some with the click window.")
     }
 
-    private fun hideMarkers() {
+    internal fun hideMarkers() {
         val wm = getSystemService(WINDOW_SERVICE) as WindowManager
         for (m in markers) {
             try {
@@ -1521,6 +1535,7 @@ class AutomationService : AccessibilityService() {
                 ActionType.SORT -> "Sort added as step ${n + 1}"
                 ActionType.MERGE -> "Merge added as step ${n + 1}"
                 ActionType.SUMMON -> "Summon added as step ${n + 1}"
+                else -> "Step ${n + 1} added"
             }
         )
     }
@@ -1539,7 +1554,7 @@ class AutomationService : AccessibilityService() {
 
     // ---- loadout switching (works from both windows) ----
 
-    private fun updateLoadoutLabels() {
+    internal fun updateLoadoutLabels() {
         val name = LoadoutStore.activeName(this)
         panelLoadoutButton?.text = "Loadout: $name"
         clickLoadoutLabel?.text = name
@@ -1573,7 +1588,7 @@ class AutomationService : AccessibilityService() {
 
     // ---- window helpers ----
 
-    private fun overlayParams(): WindowManager.LayoutParams = WindowManager.LayoutParams(
+    internal fun overlayParams(): WindowManager.LayoutParams = WindowManager.LayoutParams(
         WindowManager.LayoutParams.WRAP_CONTENT,
         WindowManager.LayoutParams.WRAP_CONTENT,
         WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
@@ -1633,7 +1648,7 @@ class AutomationService : AccessibilityService() {
 
     fun isClickWindowShown(): Boolean = clickToolbarView != null
 
-    private fun setClickToolbarVisible(visible: Boolean) {
+    internal fun setClickToolbarVisible(visible: Boolean) {
         mainHandler.post { clickToolbarView?.visibility = if (visible) View.VISIBLE else View.GONE }
     }
 
@@ -1727,6 +1742,7 @@ class AutomationService : AccessibilityService() {
         ))
         buttons.addView(row(tool("◉") { toggleMarkers() }, tool("⇄") { switchToRunWindow() }))
         buttons.addView(row(tool("⟳") { cycleLoadout() }, tool("✕") { hideClickWindow() }))
+        buttons.addView(row(tool("⏺") { startRecording() }, tool("🔍") { addDetect() }))
         buttons.addView(featureMenu)
 
         val handle = tool("▾") { }.apply { textSize = 16f }
@@ -2011,7 +2027,7 @@ class AutomationService : AccessibilityService() {
         }
     }
 
-    private fun toast(message: String) {
+    internal fun toast(message: String) {
         mainHandler.post {
             Toast.makeText(applicationContext, message, Toast.LENGTH_LONG).show()
         }

@@ -5,7 +5,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
 
-enum class ActionType { CLICK, DRAG, HOLD, WAIT, SORT, MERGE, SUMMON }
+enum class ActionType { CLICK, DRAG, HOLD, WAIT, SORT, MERGE, SUMMON, IF, FIND }
 
 /**
  * One step of the custom list. CLICK, DRAG and HOLD use real screen pixels (a click and a hold only
@@ -25,7 +25,9 @@ class CustomAction(
     var waitMin: Long,
     var waitMax: Long,
     var repeat: Int = 1,
-    var jitter: Int = 0
+    var jitter: Int = 0,
+    var target: String = "",
+    var skip: Int = 1
 )
 
 class CustomActions(
@@ -57,7 +59,8 @@ object ActionStore {
                         x2 = a.optInt("x2", a.getInt("x1")), y2 = a.optInt("y2", a.getInt("y1")),
                         holdMin = a.optLong("hMin", 50L), holdMax = a.optLong("hMax", 50L),
                         waitMin = a.optLong("wMin", 500L), waitMax = a.optLong("wMax", 500L),
-                        repeat = a.optInt("rep", 1).coerceAtLeast(1), jitter = a.optInt("jit", 0).coerceAtLeast(0)
+                        repeat = a.optInt("rep", 1).coerceAtLeast(1), jitter = a.optInt("jit", 0).coerceAtLeast(0),
+                        target = a.optString("target"), skip = a.optInt("skip", 1)
                     )
                 )
             }
@@ -76,6 +79,7 @@ object ActionStore {
             o.put("hMin", a.holdMin).put("hMax", a.holdMax)
             o.put("wMin", a.waitMin).put("wMax", a.waitMax)
             o.put("rep", a.repeat).put("jit", a.jitter)
+            o.put("target", a.target).put("skip", a.skip)
             arr.put(o)
         }
         val root = JSONObject()

@@ -63,6 +63,8 @@ class ActionSettingsActivity : AppCompatActivity() {
         ActionType.CLICK -> "Tap"
         ActionType.DRAG -> "Swipe"
         ActionType.HOLD -> "Hold"
+        ActionType.IF -> "If found"
+        ActionType.FIND -> "Find and press"
         ActionType.WAIT -> "Wait"
         ActionType.SORT -> "Sort"
         ActionType.MERGE -> "Merge"

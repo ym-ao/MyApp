@@ -121,6 +121,8 @@ class ClicksFragment : Fragment() {
         ActionType.CLICK -> "${i + 1}. Tap at (${a.x1}, ${a.y1})"
         ActionType.DRAG -> "${i + 1}. Swipe (${a.x1}, ${a.y1}) to (${a.x2}, ${a.y2})"
         ActionType.HOLD -> "${i + 1}. Hold at (${a.x1}, ${a.y1}) for ${range(a.holdMin, a.holdMax)}"
+        ActionType.IF -> "${i + 1}. If found: ${a.target} (else skip ${a.skip})"
+        ActionType.FIND -> "${i + 1}. Find ${a.target}, press ${a.holdMin} ms"
         ActionType.WAIT -> "${i + 1}. Wait ${range(a.holdMin, a.holdMax)}"
         ActionType.SORT -> "${i + 1}. Sort board"
         ActionType.MERGE -> "${i + 1}. Merge chain"
