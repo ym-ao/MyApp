@@ -5,7 +5,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
 
-enum class ActionType { CLICK, DRAG, HOLD, WAIT, SORT, MERGE, SUMMON, IF, FIND }
+enum class ActionType { CLICK, DRAG, HOLD, WAIT, SORT, MERGE, SUMMON, IF, FIND, CALL, IFVAL, READ }
 
 /**
  * One step of the custom list. CLICK, DRAG and HOLD use real screen pixels (a click and a hold only

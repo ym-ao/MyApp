@@ -72,7 +72,7 @@ class AutomationService : AccessibilityService() {
 
     // True from the moment a job (hold, sort, merge) is started until it ends, countdown included.
     @Volatile private var jobActive = false
-    @Volatile private var stopRequested = false
+    @Volatile internal var stopRequested = false
 
     internal val mainHandler = Handler(Looper.getMainLooper())
 
@@ -1058,7 +1058,7 @@ class AutomationService : AccessibilityService() {
             Pair(resources.displayMetrics.widthPixels, resources.displayMetrics.heightPixels)
         }
 
-    @Volatile private var paused = false
+    @Volatile internal var paused = false
     private var runStartedAt = 0L
     private var timerRunning = false
     private var counters = "Ready"
@@ -1127,7 +1127,7 @@ class AutomationService : AccessibilityService() {
     }
 
     /** One step of the list, done as many times in a row as its repetitions say. */
-    private fun runOne(a: CustomAction, sx: Float, sy: Float, onDone: (Boolean, String) -> Unit) {
+    internal fun runOne(a: CustomAction, sx: Float, sy: Float, onDone: (Boolean, String) -> Unit) {
         val times = a.repeat.coerceAtLeast(1)
 
         fun again(n: Int) {
@@ -1161,6 +1161,9 @@ class AutomationService : AccessibilityService() {
                     next(ok, "the hold was interrupted")
                 }
                 ActionType.WAIT -> mainHandler.postDelayed({ next(true, "") }, hold)
+                ActionType.CALL -> runFunction(a.target) { ok, m -> next(ok, m) }
+                ActionType.IFVAL -> runIfValue(a.target) { ok, m -> next(ok, m) }
+                ActionType.READ -> readValue(a, sx, sy) { ok, m -> next(ok, m) }
                 ActionType.IF -> find(a.target) { p -> onDone(true, if (p == null) "skip" else "") }
                 ActionType.FIND -> {
                     val until = SystemClock.uptimeMillis() + 10_000L
@@ -1743,6 +1746,7 @@ class AutomationService : AccessibilityService() {
         buttons.addView(row(tool("◉") { toggleMarkers() }, tool("⇄") { switchToRunWindow() }))
         buttons.addView(row(tool("⟳") { cycleLoadout() }, tool("✕") { hideClickWindow() }))
         buttons.addView(row(tool("⏺") { startRecording() }, tool("🔍") { addDetect() }))
+        buttons.addView(tool("ƒx") { logicMenu() }, LinearLayout.LayoutParams(px(88), px(38)))
         buttons.addView(featureMenu)
 
         val handle = tool("▾") { }.apply { textSize = 16f }

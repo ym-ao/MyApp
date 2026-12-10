@@ -160,14 +160,8 @@ fun AutomationService.addDetect() {
         val word = text.text.toString().trim()
         if (word.isNotEmpty()) { save(word); return }
         toast("Drag a box around the picture")
-        setClickToolbarVisible(false)
-        val wm = getSystemService(android.content.Context.WINDOW_SERVICE) as WindowManager
-        touchLayer { v, _, a, b, _, _ ->
-            wm.removeView(v)
-            mainHandler.postDelayed({
+        pickBox { r ->
                 captureScreen { shot, _ ->
-                    setClickToolbarVisible(true)
-                    val r = Rect(minOf(a.x, b.x).toInt(), minOf(a.y, b.y).toInt(), maxOf(a.x, b.x).toInt(), maxOf(a.y, b.y).toInt())
                     if (shot == null || !r.intersect(0, 0, shot.width, shot.height) || r.width() < 16 || r.height() < 16) {
                         toast("Picture not saved, try a bigger box")
                     } else {
@@ -178,7 +172,6 @@ fun AutomationService.addDetect() {
                         save("img:$name")
                     }
                 }
-            }, 400L)
         }
     }
     dialog(builder().setTitle("Detect").setView(box)
