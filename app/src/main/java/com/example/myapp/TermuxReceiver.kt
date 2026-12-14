@@ -17,11 +17,11 @@ class TermuxReceiver : BroadcastReceiver() {
         val p = (intent.getStringExtra("cmd") ?: return).trim().split(" ", limit = 3)
         when (p[0]) {
             "run" -> s.mainHandler.post { s.runFunctionNow(p.getOrElse(1) { "" }) }
-            "list" -> s.runCustomAfterDelay(0L)
+            "list" -> s.mainHandler.post { s.runFunctionNow("@list") }
             "tap" -> s.tap(p[1].toFloat(), p[2].substringBefore(" ").toFloat(), p[2].substringAfter(" ", "50").toLong())
             "set" -> context.getSharedPreferences("myapp_values", Context.MODE_PRIVATE).edit()
                 .putString(p[1], p.getOrElse(2) { "" }).apply()
-            "stop" -> s.stopRequested = true
+            "stop" -> { s.stopRequested = true; clearQueue() }
         }
     }
 

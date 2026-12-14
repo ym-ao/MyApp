@@ -24,6 +24,7 @@ fun AutomationService.runFunction(name: String, done: (Boolean, String) -> Unit)
     val sx = if (data.screenWidth > 0) w.toFloat() / data.screenWidth else 1f
     val sy = if (data.screenHeight > 0) h.toFloat() / data.screenHeight else 1f
     fun end(ok: Boolean, message: String) { depth--; done(ok, message) }
+    val blocks = Blocks(data.actions)
     fun step(loop: Int, i: Int) {
         if (stopRequested) end(false, "Stopped")
         else if (paused) { mainHandler.postDelayed({ step(loop, i) }, 200L) }
@@ -33,12 +34,45 @@ fun AutomationService.runFunction(name: String, done: (Boolean, String) -> Unit)
             val a = data.actions[i]
             runOne(a, sx, sy) { ok, message ->
                 if (!ok) end(false, "$name step ${i + 1}: $message")
-                else mainHandler.postDelayed({ step(loop, if (message == "skip") i + 1 + a.skip else i + 1) }, a.waitMin)
+                else mainHandler.postDelayed({ step(loop, blocks.next(i, message)) }, a.waitMin)
             }
         }
     }
     step(0, 0)
 }
+
+fun Context.checkValue(target: String): Boolean {
+    val p = target.split("|")
+    return values().getString(p[0], "").orEmpty().equals(p[1], true)
+}
+
+/** Runs a command in Termux, then sets the value to done (or failed) by itself when the command ends. */
+fun Context.runTermuxScript(command: String, valueName: String) {
+    val finish = "rc=\$?; if [ \$rc -eq 0 ]; then s=done; else s=failed; fi; " +
+        "am broadcast -n com.example.myapp/.TermuxReceiver -a x --es token ${TermuxReceiver.token(this)} --es cmd \"set \$2 \$s\" >/dev/null 2>&1"
+    try {
+        startService(android.content.Intent().setClassName("com.termux", "com.termux.app.RunCommandService")
+            .setAction("com.termux.RUN_COMMAND")
+            .putExtra("com.termux.RUN_COMMAND_PATH", "/data/data/com.termux/files/usr/bin/sh")
+            .putExtra("com.termux.RUN_COMMAND_ARGUMENTS", arrayOf("-c", "eval \"\$1\"; $finish", "sh", command, valueName))
+            .putExtra("com.termux.RUN_COMMAND_BACKGROUND", true))
+    } catch (e: Exception) {
+        values().edit().putString(valueName, "failed").apply()
+    }
+}
+
+private fun AutomationService.insertBlock(items: List<CustomAction>, inside: Int) {
+    val data = ActionStore.load(this)
+    val (w, h) = screenSize()
+    if (data.screenWidth == 0) { data.screenWidth = w; data.screenHeight = h }
+    val start = ActionStore.insert(this, data, items)
+    ActionStore.save(this, data)
+    ActionStore.setCursor(this, start + inside)
+    toast("Block added. New steps now go inside it (Steps tab shows where)")
+}
+
+private fun block(type: ActionType, target: String = "", repeat: Int = 1) =
+    CustomAction(type, 0, 0, 0, 0, 1L, 1L, 0L, 0L, repeat = repeat, target = target)
 
 /** target is "value|wanted|thenFunction|elseFunction". */
 fun AutomationService.runIfValue(target: String, done: (Boolean, String) -> Unit) {
@@ -98,10 +132,27 @@ fun Context.sendToTermux(text: String) {
     } catch (e: Exception) { /* Termux missing or not allowed: the clipboard copy still worked */ }
 }
 
+private val queue = ArrayDeque<String>()
+private var clickerBusy = false
+
+/** Runs a function (or "@list", the current steps) now, or queues it if the clicker is busy. Termux commands come here. */
 fun AutomationService.runFunctionNow(name: String) {
+    if (clickerBusy || timerRunning) { queue.addLast(name); toast("Queued $name (${queue.size} waiting)"); return }
+    clickerBusy = true
     stopRequested = false
     hidePanelMarkers()
-    runFunction(name) { ok, m -> toast(if (ok) "$name done" else m) }
+    if (name == "@list") { runCustomAfterDelay(0L); return }
+    runFunction(name) { ok, m -> clickerBusy = false; toast(if (ok) "$name done" else m); drainQueue() }
+}
+
+fun AutomationService.listFinished() { clickerBusy = false; drainQueue() }
+
+fun clearQueue() = queue.clear()
+
+private fun AutomationService.drainQueue() {
+    if (stopRequested) queue.clear()
+    val next = queue.removeFirstOrNull() ?: return
+    mainHandler.postDelayed({ runFunctionNow(next) }, 500L)
 }
 
 /** Drag on screen to draw a visible box; it stays up until you confirm it. */
@@ -156,20 +207,21 @@ private fun AutomationService.form(title: String, vararg hints: String, ok: (Lis
         .setNegativeButton("Cancel", null))
 }
 
-private fun AutomationService.addStep(type: ActionType, target: String, r: Rect = Rect()) {
+private fun AutomationService.addStep(type: ActionType, target: String, r: Rect = Rect(), ms: Long = 1L) {
     val data = ActionStore.load(this)
     val (w, h) = screenSize()
     if (data.screenWidth == 0) { data.screenWidth = w; data.screenHeight = h }
     val fx = data.screenWidth.toFloat() / w
     val fy = data.screenHeight.toFloat() / h
-    data.actions.add(CustomAction(type, (r.left * fx).toInt(), (r.top * fy).toInt(), (r.right * fx).toInt(), (r.bottom * fy).toInt(),
-        1L, 1L, 500L, 500L, target = target))
+    ActionStore.insert(this, data, listOf(CustomAction(type, (r.left * fx).toInt(), (r.top * fy).toInt(), (r.right * fx).toInt(), (r.bottom * fy).toInt(),
+        ms, ms, 500L, 500L, target = target)))
     ActionStore.save(this, data)
     toast("Step ${data.actions.size} added")
 }
 
 fun AutomationService.logicMenu() {
-    val items = arrayOf("Save current steps as function", "Add: call function", "Add: if value / else", "Add: read value from box", "Values: view / set", "Add: copy box text to clipboard + Termux", "Add: set / add to a value", "Add: repeat function until text shows")
+    val items = arrayOf("Save current steps as function", "Add: call function", "Add: if value / else", "Add: read value from box", "Values: view / set", "Add: copy box text to clipboard + Termux", "Add: set / add to a value", "Add: repeat function until text shows",
+        "Add block: group (repeat)", "Add block: if value / else", "Add: run Termux script", "Add: wait for value", "New steps go at end of list")
     val names = functionNames().joinToString().ifEmpty { "none yet" }
     show(AlertDialog.Builder(themed()).setTitle("Functions & values").setItems(items) { _, which ->
         when (which) {
@@ -195,6 +247,21 @@ fun AutomationService.logicMenu() {
             3 -> form("Read into which value?", "Value name, e.g. dash") { (name) ->
                 if (name.isNotEmpty()) pickBox { addStep(ActionType.READ, name, it) }
             }
+            8 -> form("Group", "Name", "Repeat how many times") { (name, n) ->
+                insertBlock(listOf(block(ActionType.GROUP, name, n.toIntOrNull()?.coerceAtLeast(1) ?: 1), block(ActionType.END)), 1)
+            }
+            9 -> form("If block ($names)", "Value name, e.g. job", "Equals, e.g. running") { (name, v) ->
+                if (name.isEmpty()) toast("Needs a value name")
+                else insertBlock(listOf(block(ActionType.IFBLOCK, "$name|$v"), block(ActionType.ELSE), block(ActionType.END)), 1)
+            }
+            10 -> form("Run Termux script", "Value that tracks it, e.g. job", "Command, e.g. ~/farm.sh") { (name, cmd) ->
+                if (name.isEmpty() || cmd.isEmpty()) toast("Needs both") else addStep(ActionType.RUNSCRIPT, "$name|$cmd")
+            }
+            11 -> form("Wait for value", "Value name", "Wanted value, e.g. done", "Wait up to how many seconds?") { f ->
+                if (f[0].isEmpty()) toast("Needs a value name")
+                else addStep(ActionType.WAITVALUE, "${f[0]}|${f[1]}", ms = (f[2].toLongOrNull() ?: 60L) * 1000L)
+            }
+            12 -> { ActionStore.setCursor(this, -1); toast("New steps go at the end of the list") }
             7 -> form("Repeat until ($names)", "Text to wait for", "Function to repeat", "Give up after how many rounds?") { f ->
                 if (f[0].isEmpty() || f[1] !in functionNames()) toast("Needs the text and an existing function")
                 else addStep(ActionType.UNTIL, "${f[0]}|${f[1]}|${f[2].toIntOrNull() ?: 20}")

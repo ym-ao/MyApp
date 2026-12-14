@@ -118,7 +118,25 @@ class ClicksFragment : Fragment() {
 
     private fun range(min: Long, max: Long) = if (max <= min) "$min ms" else "$min to $max ms"
 
-    private fun title(i: Int, a: CustomAction): String = when (a.type) {
+    private fun title(i: Int, a: CustomAction): String {
+        var depth = 0
+        for (j in 0 until i) when (data.actions[j].type) {
+            ActionType.GROUP, ActionType.IFBLOCK -> depth++
+            ActionType.END -> depth--
+            else -> {}
+        }
+        if (a.type == ActionType.END || a.type == ActionType.ELSE) depth--
+        val here = if (ActionStore.cursor(requireContext()) == i + 1) "\n    ➤ new steps go here" else ""
+        return "    ".repeat(depth.coerceAtLeast(0)) + rawTitle(i, a) + here
+    }
+
+    private fun rawTitle(i: Int, a: CustomAction): String = when (a.type) {
+        ActionType.GROUP -> "${i + 1}. Group ${a.target} x${a.repeat}"
+        ActionType.IFBLOCK -> "${i + 1}. If ${a.target.replace("|", " = ")}"
+        ActionType.ELSE -> "${i + 1}. Else"
+        ActionType.END -> "${i + 1}. End"
+        ActionType.RUNSCRIPT -> "${i + 1}. Run in Termux (${a.target.substringBefore("|")}): ${a.target.substringAfter("|")}"
+        ActionType.WAITVALUE -> "${i + 1}. Wait until ${a.target.replace("|", " = ")} (up to ${a.holdMin / 1000} s)"
         ActionType.CLICK -> "${i + 1}. Tap at (${a.x1}, ${a.y1})"
         ActionType.DRAG -> "${i + 1}. Swipe (${a.x1}, ${a.y1}) to (${a.x2}, ${a.y2})"
         ActionType.HOLD -> "${i + 1}. Hold at (${a.x1}, ${a.y1}) for ${range(a.holdMin, a.holdMax)}"
@@ -149,7 +167,7 @@ class ClicksFragment : Fragment() {
         if (data.actions.getOrNull(position) == null) return
         AlertDialog.Builder(requireContext())
             .setTitle("Step ${position + 1}")
-            .setItems(arrayOf("Settings", "Move up", "Move down", "Delete")) { _, which ->
+            .setItems(arrayOf("Settings", "Move up", "Move down", "Delete", "➤ New steps go after this step")) { _, which ->
                 when (which) {
                     0 -> startActivity(
                         Intent(requireContext(), ActionSettingsActivity::class.java)
@@ -157,6 +175,7 @@ class ClicksFragment : Fragment() {
                     )
                     1 -> move(position, position - 1)
                     2 -> move(position, position + 1)
+                    4 -> { ActionStore.setCursor(requireContext(), position + 1); refresh() }
                     else -> {
                         data.actions.removeAt(position)
                         ActionStore.save(requireContext(), data)
@@ -195,7 +214,7 @@ class ClicksFragment : Fragment() {
                 } else {
                     CustomAction(type, 0, 0, 0, 0, 0L, 0L, 500L, 500L)
                 }
-                data.actions.add(step)
+                ActionStore.insert(requireContext(), data, listOf(step))
                 ActionStore.save(requireContext(), data)
                 refresh()
             }

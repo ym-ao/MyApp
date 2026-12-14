@@ -1060,7 +1060,7 @@ class AutomationService : AccessibilityService() {
 
     @Volatile internal var paused = false
     private var runStartedAt = 0L
-    private var timerRunning = false
+    internal var timerRunning = false
     private var counters = "Ready"
 
     private fun ActionType.usesScreen(): Boolean =
@@ -1092,10 +1092,12 @@ class AutomationService : AccessibilityService() {
         timerRunning = true
         paused = false
 
+        val blocks = Blocks(data.actions)
         fun finishRun(ok: Boolean, message: String) {
             timerRunning = false
             refreshStatusBar()
             onFinished(ok, message)
+            listFinished()
         }
 
         fun act(loop: Int, i: Int) {
@@ -1118,7 +1120,7 @@ class AutomationService : AccessibilityService() {
                 if (!ok) {
                     finishRun(false, "Step ${i + 1}: $message")
                 } else {
-                    val next = if (message == "skip") i + 1 + a.skip else i + 1
+                    val next = blocks.next(i, message)
                     mainHandler.postDelayed({ act(loop, next) }, MsRange(a.waitMin, a.waitMax).pick())
                 }
             }
@@ -1129,6 +1131,11 @@ class AutomationService : AccessibilityService() {
     /** One step of the list, done as many times in a row as its repetitions say. */
     internal fun runOne(a: CustomAction, sx: Float, sy: Float, onDone: (Boolean, String) -> Unit) {
         val times = a.repeat.coerceAtLeast(1)
+        when (a.type) {
+            ActionType.GROUP, ActionType.ELSE, ActionType.END -> return onDone(true, "")
+            ActionType.IFBLOCK -> return onDone(true, if (checkValue(a.target)) "yes" else "no")
+            else -> {}
+        }
 
         fun again(n: Int) {
             if (stopRequested) {
@@ -1159,6 +1166,22 @@ class AutomationService : AccessibilityService() {
                 ) { ok -> next(ok, "the swipe was blocked or cancelled") }
                 ActionType.HOLD -> holdFor(fuzz(a.x1 * sx, a.jitter), fuzz(a.y1 * sy, a.jitter), hold) { ok ->
                     next(ok, "the hold was interrupted")
+                }
+                ActionType.RUNSCRIPT -> {
+                    val p = a.target.split("|", limit = 2)
+                    getSharedPreferences("myapp_values", MODE_PRIVATE).edit().putString(p[0], "running").apply()
+                    runTermuxScript(p[1], p[0])
+                    next(true, "")
+                }
+                ActionType.WAITVALUE -> {
+                    val until = SystemClock.uptimeMillis() + hold
+                    fun look() {
+                        if (stopRequested) onDone(false, "Stopped")
+                        else if (checkValue(a.target)) next(true, "")
+                        else if (SystemClock.uptimeMillis() > until) onDone(true, "skip")
+                        else mainHandler.postDelayed({ look() }, 500L)
+                    }
+                    look()
                 }
                 ActionType.UNTIL -> runUntil(a.target) { ok, m -> next(ok, m) }
                 ActionType.SETVAL -> {
@@ -1552,7 +1575,7 @@ class AutomationService : AccessibilityService() {
             ActionType.WAIT -> CustomAction(type, 0, 0, 0, 0, 1000L, 1000L, 0L, 0L)
             else -> CustomAction(type, 0, 0, 0, 0, 0L, 0L, 500L, 500L)
         }
-        data.actions.add(action)
+        ActionStore.insert(this, data, listOf(action))
         ActionStore.save(this, data)
         if (type.usesScreen()) showMarkers()
         toast(

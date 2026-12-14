@@ -133,7 +133,8 @@ private fun AutomationService.saveSteps(steps: List<CustomAction>, fresh: Boolea
         s.x1 = s.x1 * data.screenWidth / w; s.x2 = s.x2 * data.screenWidth / w
         s.y1 = s.y1 * data.screenHeight / h; s.y2 = s.y2 * data.screenHeight / h
     }
-    data.actions.addAll(steps)
+    if (fresh) ActionStore.setCursor(this, -1)
+    ActionStore.insert(this, data, steps)
     ActionStore.save(this, data)
     updateLoadoutLabels()
     toast("Saved in ${LoadoutStore.activeName(this)}")
@@ -150,10 +151,10 @@ fun AutomationService.addDetect() {
         fun save(target: String) {
             val data = ActionStore.load(this)
             val ms = when (type) { ActionType.FIND -> n ?: 50L; ActionType.WAITFOR -> (n ?: 10L) * 1000L; else -> 1L }
-            data.actions.add(CustomAction(type, 0, 0, 0, 0, ms, ms, 500L, 500L).also {
+            ActionStore.insert(this, data, listOf(CustomAction(type, 0, 0, 0, 0, ms, ms, 500L, 500L).also {
                 it.target = target
                 it.skip = if (type == ActionType.IF) (n ?: 1L).toInt() else 1
-            })
+            }))
             ActionStore.save(this, data)
             toast("Step ${data.actions.size} added")
         }

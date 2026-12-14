@@ -5,7 +5,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
 
-enum class ActionType { CLICK, DRAG, HOLD, WAIT, SORT, MERGE, SUMMON, IF, FIND, CALL, IFVAL, READ, COPY, SETVAL, WAITFOR, UNTIL }
+enum class ActionType { CLICK, DRAG, HOLD, WAIT, SORT, MERGE, SUMMON, IF, FIND, CALL, IFVAL, READ, COPY, SETVAL, WAITFOR, UNTIL, GROUP, IFBLOCK, ELSE, END, RUNSCRIPT, WAITVALUE }
 
 /**
  * One step of the custom list. CLICK, DRAG and HOLD use real screen pixels (a click and a hold only
@@ -39,6 +39,19 @@ class CustomActions(
 
 /** The user's recorded clicks and drags, kept in one small file. */
 object ActionStore {
+
+    private fun cursorPrefs(c: Context) = c.getSharedPreferences("myapp_cursor", Context.MODE_PRIVATE)
+    /** Where new steps go: -1 is the end of the list, otherwise a spot inside it (for example inside a block). */
+    fun cursor(c: Context) = cursorPrefs(c).getInt("at", -1)
+    fun setCursor(c: Context, at: Int) = cursorPrefs(c).edit().putInt("at", at).apply()
+
+    /** Adds steps at the cursor (or the end) and returns where they started. The caller saves. */
+    fun insert(c: Context, data: CustomActions, items: List<CustomAction>): Int {
+        val at = cursor(c).takeIf { it in 0..data.actions.size } ?: data.actions.size
+        data.actions.addAll(at, items)
+        if (cursor(c) >= 0) setCursor(c, at + items.size)
+        return at
+    }
 
     private fun file(context: Context, loadoutId: String) =
         File(context.filesDir, LoadoutStore.actionsFileName(loadoutId))
