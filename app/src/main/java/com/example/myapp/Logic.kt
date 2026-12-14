@@ -47,6 +47,21 @@ fun AutomationService.runIfValue(target: String, done: (Boolean, String) -> Unit
     runFunction(if (same) p[2] else p[3], done)
 }
 
+/** target is "text|function|maxTries": runs the function again and again until the text shows on screen. Giving up skips the next step. */
+fun AutomationService.runUntil(target: String, done: (Boolean, String) -> Unit) {
+    val p = target.split("|")
+    val max = p[2].toIntOrNull() ?: 20
+    fun round(n: Int) {
+        if (stopRequested) return done(false, "Stopped")
+        find(p[0]) { found ->
+            if (found != null) done(true, "")
+            else if (n >= max) done(true, "skip")
+            else runFunction(p[1]) { ok, m -> if (!ok) done(false, m) else mainHandler.postDelayed({ round(n + 1) }, 300L) }
+        }
+    }
+    round(0)
+}
+
 /** Reads the text inside the step's box and stores it (the first number, if there is one). */
 fun AutomationService.readValue(a: CustomAction, sx: Float, sy: Float, done: (Boolean, String) -> Unit) = captureScreen { shot, error ->
     val r = Rect((a.x1 * sx).toInt(), (a.y1 * sy).toInt(), (a.x2 * sx).toInt(), (a.y2 * sy).toInt())
@@ -56,13 +71,37 @@ fun AutomationService.readValue(a: CustomAction, sx: Float, sy: Float, done: (Bo
         val big = Bitmap.createScaledBitmap(crop, maxOf(64, crop.width * 3), maxOf(64, crop.height * 3), true)
         TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS).process(InputImage.fromBitmap(big, 0))
             .addOnSuccessListener {
-                val text = Regex("\\d+").find(it.text)?.value ?: it.text.trim()
-                values().edit().putString(a.target, text).apply()
-                toast("${a.target} = ${text.ifEmpty { "(nothing read)" }}")
+                val text = if (a.type == ActionType.COPY) it.text.trim() else Regex("\\d+").find(it.text)?.value ?: it.text.trim()
+                if (a.target.isNotEmpty()) values().edit().putString(a.target, text).apply()
+                if (a.type == ActionType.COPY) {
+                    (getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager)
+                        .setPrimaryClip(android.content.ClipData.newPlainText("text", text))
+                    sendToTermux(text)
+                }
+                toast("${if (a.type == ActionType.COPY) "Copied" else a.target}: ${text.ifEmpty { "(nothing read)" }}")
                 done(true, "")
             }
             .addOnFailureListener { done(false, "text reading failed") }
     }
+}
+
+/** Hands text to Termux: it lands in ~/myapp_last.txt and ~/myapp_text.txt, and ~/myapp_on_text.sh (if you made one) runs with it. */
+fun Context.sendToTermux(text: String) {
+    val script = "printf '%s\\n' \"\$1\" > \"\$HOME/myapp_last.txt\"; printf '%s\\n' \"\$1\" >> \"\$HOME/myapp_text.txt\"; " +
+        "[ -x \"\$HOME/myapp_on_text.sh\" ] && \"\$HOME/myapp_on_text.sh\" \"\$1\""
+    try {
+        startService(android.content.Intent().setClassName("com.termux", "com.termux.app.RunCommandService")
+            .setAction("com.termux.RUN_COMMAND")
+            .putExtra("com.termux.RUN_COMMAND_PATH", "/data/data/com.termux/files/usr/bin/sh")
+            .putExtra("com.termux.RUN_COMMAND_ARGUMENTS", arrayOf("-c", script, "sh", text))
+            .putExtra("com.termux.RUN_COMMAND_BACKGROUND", true))
+    } catch (e: Exception) { /* Termux missing or not allowed: the clipboard copy still worked */ }
+}
+
+fun AutomationService.runFunctionNow(name: String) {
+    stopRequested = false
+    hidePanelMarkers()
+    runFunction(name) { ok, m -> toast(if (ok) "$name done" else m) }
 }
 
 /** Drag on screen to draw a visible box; it stays up until you confirm it. */
@@ -130,7 +169,7 @@ private fun AutomationService.addStep(type: ActionType, target: String, r: Rect 
 }
 
 fun AutomationService.logicMenu() {
-    val items = arrayOf("Save current steps as function", "Add: call function", "Add: if value / else", "Add: read value from box", "Values: view / set")
+    val items = arrayOf("Save current steps as function", "Add: call function", "Add: if value / else", "Add: read value from box", "Values: view / set", "Add: copy box text to clipboard + Termux", "Add: set / add to a value", "Add: repeat function until text shows")
     val names = functionNames().joinToString().ifEmpty { "none yet" }
     show(AlertDialog.Builder(themed()).setTitle("Functions & values").setItems(items) { _, which ->
         when (which) {
@@ -156,6 +195,15 @@ fun AutomationService.logicMenu() {
             3 -> form("Read into which value?", "Value name, e.g. dash") { (name) ->
                 if (name.isNotEmpty()) pickBox { addStep(ActionType.READ, name, it) }
             }
+            7 -> form("Repeat until ($names)", "Text to wait for", "Function to repeat", "Give up after how many rounds?") { f ->
+                if (f[0].isEmpty() || f[1] !in functionNames()) toast("Needs the text and an existing function")
+                else addStep(ActionType.UNTIL, "${f[0]}|${f[1]}|${f[2].toIntOrNull() ?: 20}")
+            }
+            6 -> form("Set value ($names)", "Value name", "Operation: = or + or -", "Number or text") { f ->
+                if (f[0].isEmpty() || f[1] !in listOf("=", "+", "-")) toast("Name needed; operation must be =, + or -")
+                else addStep(ActionType.SETVAL, f.joinToString("|"))
+            }
+            5 -> pickBox { addStep(ActionType.COPY, "", it) }
             4 -> form("Values: " + values().all.entries.joinToString { "${it.key}=${it.value}" }, "Value name", "New value") { (name, v) ->
                 if (name.isNotEmpty()) values().edit().putString(name, v).apply()
             }

@@ -50,6 +50,7 @@ class ClicksFragment : Fragment() {
                 toast("Click window is showing. Open the game and add taps, swipes and holds.")
             }
         }
+        binding.btnSetup.setOnClickListener { startActivity(Intent(requireContext(), SetupActivity::class.java)) }
         binding.btnAddStep.setOnClickListener { addStepDialog() }
         binding.btnRunOnce.setOnClickListener {
             saveRepeat()
@@ -121,6 +122,10 @@ class ClicksFragment : Fragment() {
         ActionType.CLICK -> "${i + 1}. Tap at (${a.x1}, ${a.y1})"
         ActionType.DRAG -> "${i + 1}. Swipe (${a.x1}, ${a.y1}) to (${a.x2}, ${a.y2})"
         ActionType.HOLD -> "${i + 1}. Hold at (${a.x1}, ${a.y1}) for ${range(a.holdMin, a.holdMax)}"
+        ActionType.UNTIL -> "${i + 1}. Repeat until: ${a.target}"
+        ActionType.SETVAL -> "${i + 1}. Set value ${a.target}"
+        ActionType.WAITFOR -> "${i + 1}. Wait for ${a.target} up to ${a.holdMin} ms (else skip ${a.skip})"
+        ActionType.COPY -> "${i + 1}. Copy box text to clipboard"
         ActionType.CALL -> "${i + 1}. Call ${a.target}"
         ActionType.IFVAL -> "${i + 1}. If value|equals|then|else: ${a.target}"
         ActionType.READ -> "${i + 1}. Read box into ${a.target}"

@@ -12,6 +12,12 @@
         android:textSize="12sp"
         android:text="The custom list: taps, swipes, holds, waits and the app's own sort, merge and summon steps. Show the click window, open the game, and add steps with its buttons; drag the numbered markers onto the real spots and tap a marker for that step's settings. Here you can reorder, delete, change settings, add steps that need no spot, and run the list. Everything is in milliseconds (from and to: a range uses a random time each time)." />
 
+    <Button
+        android:id="@+id/btnSetup"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Grids, click points &amp; read board" />
+
     <TextView
         android:id="@+id/summary"
         android:layout_width="match_parent"

@@ -1160,7 +1160,30 @@ class AutomationService : AccessibilityService() {
                 ActionType.HOLD -> holdFor(fuzz(a.x1 * sx, a.jitter), fuzz(a.y1 * sy, a.jitter), hold) { ok ->
                     next(ok, "the hold was interrupted")
                 }
+                ActionType.UNTIL -> runUntil(a.target) { ok, m -> next(ok, m) }
+                ActionType.SETVAL -> {
+                    val p = a.target.split("|")
+                    val prefs = getSharedPreferences("myapp_values", MODE_PRIVATE)
+                    val cur = prefs.getString(p[0], "").orEmpty().toLongOrNull() ?: 0L
+                    val v = p[2].toLongOrNull() ?: 0L
+                    val out = when (p[1]) { "+" -> (cur + v).toString(); "-" -> (cur - v).toString(); else -> p[2] }
+                    prefs.edit().putString(p[0], out).apply()
+                    next(true, "")
+                }
+                ActionType.WAITFOR -> {
+                    val until = SystemClock.uptimeMillis() + hold
+                    fun look() {
+                        find(a.target) { p ->
+                            if (stopRequested) onDone(false, "Stopped")
+                            else if (p != null) next(true, "")
+                            else if (SystemClock.uptimeMillis() > until) onDone(true, "skip")
+                            else mainHandler.postDelayed({ look() }, 500L)
+                        }
+                    }
+                    look()
+                }
                 ActionType.WAIT -> mainHandler.postDelayed({ next(true, "") }, hold)
+                ActionType.COPY -> readValue(a, sx, sy) { ok, m -> next(ok, m) }
                 ActionType.CALL -> runFunction(a.target) { ok, m -> next(ok, m) }
                 ActionType.IFVAL -> runIfValue(a.target) { ok, m -> next(ok, m) }
                 ActionType.READ -> readValue(a, sx, sy) { ok, m -> next(ok, m) }
@@ -1368,7 +1391,10 @@ class AutomationService : AccessibilityService() {
 
     /** A marker: drag it to move the point; tap it to open that step's settings. */
     @SuppressLint("ClickableViewAccessibility")
-    private fun addMarker(label: String, cx: Int, cy: Int, actionIndex: Int, isEnd: Boolean, color: Int) {
+    private fun addMarker(label: String, cx0: Int, cy0: Int, actionIndex: Int, isEnd: Boolean, color: Int) {
+        val (sw, sh) = screenSize()
+        val cx = cx0.coerceIn(0, sw)   // a marker saved off screen is pulled back into view
+        val cy = cy0.coerceIn(0, sh)
         val wm = getSystemService(WINDOW_SERVICE) as WindowManager
         val density = resources.displayMetrics.density
         val size = (46 * density).toInt()
@@ -1517,8 +1543,8 @@ class AutomationService : AccessibilityService() {
             }
         }
         val n = data.actions.size
-        val cx = w / 2 + (n % 6) * 70
-        val cy = h / 2 + (n % 6) * 35
+        val cx = w / 2   // every new marker starts in the middle, ready to drag
+        val cy = h / 2
         val action = when (type) {
             ActionType.CLICK -> CustomAction(type, cx, cy, cx, cy, 50L, 50L, 500L, 500L)
             ActionType.HOLD -> CustomAction(type, cx, cy, cx, cy, 1000L, 1000L, 500L, 500L)

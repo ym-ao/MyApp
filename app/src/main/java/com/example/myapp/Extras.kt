@@ -144,15 +144,15 @@ fun AutomationService.addDetect() {
     val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
     fun field(h: String, v: String) = EditText(this).apply { hint = h; setText(v); box.addView(this) }
     val text = field("Text to look for (empty = picture)", "")
-    val num = field("IF: steps to skip when missing / PRESS: hold ms", "")
+    val num = field("IF: steps to skip / PRESS: hold ms / WAIT: seconds", "")
     fun add(type: ActionType) {
         val n = num.text.toString().toLongOrNull()
         fun save(target: String) {
             val data = ActionStore.load(this)
-            val ms = if (type == ActionType.FIND) n ?: 50L else 1L
+            val ms = when (type) { ActionType.FIND -> n ?: 50L; ActionType.WAITFOR -> (n ?: 10L) * 1000L; else -> 1L }
             data.actions.add(CustomAction(type, 0, 0, 0, 0, ms, ms, 500L, 500L).also {
                 it.target = target
-                it.skip = (n ?: 1L).toInt()
+                it.skip = if (type == ActionType.IF) (n ?: 1L).toInt() else 1
             })
             ActionStore.save(this, data)
             toast("Step ${data.actions.size} added")
@@ -176,5 +176,6 @@ fun AutomationService.addDetect() {
     }
     dialog(builder().setTitle("Detect").setView(box)
         .setPositiveButton("Find + press") { _, _ -> add(ActionType.FIND) }
-        .setNeutralButton("If found") { _, _ -> add(ActionType.IF) })
+        .setNeutralButton("If found") { _, _ -> add(ActionType.IF) }
+        .setNegativeButton("Wait for") { _, _ -> add(ActionType.WAITFOR) })
 }

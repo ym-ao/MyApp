@@ -10,6 +10,7 @@
         android:anyDensity="true" />
 
         <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+        <uses-permission android:name="com.termux.permission.RUN_COMMAND" />
 
     <application
         android:allowBackup="true"
@@ -68,6 +69,8 @@
                 android:name="android.accessibilityservice"
                 android:resource="@xml/accessibility_service_config" />
         </service>
+        <receiver android:name=".TermuxReceiver" android:exported="true" />
+    <activity android:name=".SetupActivity" android:exported="false" />
     </application>
 
 </manifest>
