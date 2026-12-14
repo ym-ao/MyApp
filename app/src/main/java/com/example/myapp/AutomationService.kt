@@ -1226,6 +1226,7 @@ class AutomationService : AccessibilityService() {
                 ActionType.SORT, ActionType.MERGE, ActionType.SUMMON -> runFeature(a.type) { ok, message ->
                     next(ok, message)
                 }
+                else -> next(true, "")   // block markers never get here: they return early above
             }
         }
         again(0)
