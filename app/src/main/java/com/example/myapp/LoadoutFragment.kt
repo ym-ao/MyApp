@@ -24,7 +24,7 @@ import com.example.myapp.storage.SettingsStore
 import com.example.myapp.storage.StepConfig
 import com.example.myapp.storage.StepType
 
-/** The Loadout tab: which grid and click points to use, times, loop options and the order of the loop steps (for the active loadout). */
+/** The Loadout settings screen: which grid and click points to use, times, loop options and the order of the loop steps (for the active loadout). */
 class LoadoutFragment : Fragment() {
 
     private lateinit var binding: ActivitySettingsBinding

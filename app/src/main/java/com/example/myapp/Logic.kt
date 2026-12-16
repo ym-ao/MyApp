@@ -43,7 +43,9 @@ fun AutomationService.runFunction(name: String, done: (Boolean, String) -> Unit)
 
 fun Context.checkValue(target: String): Boolean {
     val p = target.split("|")
-    return values().getString(p[0], "").orEmpty().equals(p[1], true)
+    val now = values().getString(p[0], "").orEmpty()
+    // a wanted value written as !running means "anything except running"
+    return if (p[1].startsWith("!")) !now.equals(p[1].drop(1), true) else now.equals(p[1], true)
 }
 
 /** Runs a command in Termux, then sets the value to done (or failed) by itself when the command ends. */
@@ -68,7 +70,7 @@ private fun AutomationService.insertBlock(items: List<CustomAction>, inside: Int
     val start = ActionStore.insert(this, data, items)
     ActionStore.save(this, data)
     ActionStore.setCursor(this, start + inside)
-    toast("Block added. New steps now go inside it (Steps tab shows where)")
+    toast("Block added. New steps now go inside it (Builder screen shows where)")
 }
 
 private fun block(type: ActionType, target: String = "", repeat: Int = 1) =

@@ -1,0 +1,12 @@
+<resources>
+    <color name="brand_primary">#3659C9</color>
+    <color name="brand_primary_dark">#27439F</color>
+    <color name="brand_secondary">#18A999</color>
+    <color name="app_background">#F3F5FA</color>
+    <color name="surface">#FFFFFF</color>
+    <color name="surface_soft">#EAF0FF</color>
+    <color name="text_primary">#172033</color>
+    <color name="text_secondary">#687386</color>
+    <color name="border_subtle">#E2E7F0</color>
+    <color name="success">#16865B</color>
+</resources>

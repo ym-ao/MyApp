@@ -1,328 +1,97 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:background="@color/app_background"
+    android:fillViewport="true">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="16dp">
+        android:padding="18dp">
 
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Grid used by everything"
-            android:textStyle="bold" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="ACTIVE LOADOUT" android:textColor="@color/brand_primary" android:textSize="11sp" android:letterSpacing="0.12" android:textStyle="bold" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="5dp" android:layout_marginBottom="14dp" android:text="Loop settings" android:textColor="@color/text_primary" android:textSize="25sp" android:textStyle="bold" />
 
-        <Spinner
-            android:id="@+id/gridSpinner"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:minHeight="48dp" />
+        <com.google.android.material.card.MaterialCardView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="12dp" app:cardBackgroundColor="@color/surface" app:cardCornerRadius="20dp" app:cardElevation="1dp" app:strokeColor="@color/border_subtle" app:strokeWidth="1dp">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="16dp">
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Board &amp; click points" android:textColor="@color/text_primary" android:textSize="17sp" android:textStyle="bold" />
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:text="Grid used by the loop" android:textColor="@color/text_secondary" android:textSize="13sp" />
+                <Spinner android:id="@+id/gridSpinner" android:layout_width="match_parent" android:layout_height="50dp" />
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="Summon button" android:textColor="@color/text_secondary" android:textSize="13sp" />
+                <Spinner android:id="@+id/summonSpinner" android:layout_width="match_parent" android:layout_height="50dp" />
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="Extra click point (optional)" android:textColor="@color/text_secondary" android:textSize="13sp" />
+                <Spinner android:id="@+id/extraSpinner" android:layout_width="match_parent" android:layout_height="50dp" />
+                <com.google.android.material.button.MaterialButton android:id="@+id/btnTestExtra" style="@style/Widget.MaterialComponents.Button.OutlinedButton" android:layout_width="match_parent" android:layout_height="48dp" android:layout_marginTop="4dp" android:text="Test extra click point" android:textAllCaps="false" app:cornerRadius="12dp" />
+                <com.google.android.material.button.MaterialButton android:id="@+id/btnBattery" style="@style/Widget.MaterialComponents.Button.TextButton" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Battery optimization settings" android:textAllCaps="false" android:textColor="@color/brand_primary" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
 
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:paddingTop="12dp"
-            android:text="Summon button (click point)"
-            android:textStyle="bold" />
+        <com.google.android.material.card.MaterialCardView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="12dp" app:cardBackgroundColor="@color/surface" app:cardCornerRadius="20dp" app:cardElevation="1dp" app:strokeColor="@color/border_subtle" app:strokeWidth="1dp">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="16dp">
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Timing (milliseconds)" android:textColor="@color/text_primary" android:textSize="17sp" android:textStyle="bold" />
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:layout_marginBottom="10dp" android:text="Use the same number for a fixed time, or enter a minimum and maximum for a random range." android:textColor="@color/text_secondary" android:textSize="12sp" />
 
-        <Spinner
-            android:id="@+id/summonSpinner"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:minHeight="48dp" />
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Drag duration" android:textColor="@color/text_primary" android:textSize="14sp" />
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+                    <EditText android:id="@+id/dragMinInput" android:layout_width="0dp" android:layout_height="50dp" android:layout_weight="1" android:hint="From (ms)" android:inputType="number" />
+                    <EditText android:id="@+id/dragMaxInput" android:layout_width="0dp" android:layout_height="50dp" android:layout_marginStart="8dp" android:layout_weight="1" android:hint="To (ms)" android:inputType="number" />
+                </LinearLayout>
 
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:paddingTop="12dp"
-            android:text="Extra click point (optional, for the Extra click step)"
-            android:textStyle="bold" />
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:text="Pause after each move" android:textColor="@color/text_primary" android:textSize="14sp" />
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+                    <EditText android:id="@+id/pauseMinInput" android:layout_width="0dp" android:layout_height="50dp" android:layout_weight="1" android:hint="From (ms)" android:inputType="number" />
+                    <EditText android:id="@+id/pauseMaxInput" android:layout_width="0dp" android:layout_height="50dp" android:layout_marginStart="8dp" android:layout_weight="1" android:hint="To (ms)" android:inputType="number" />
+                </LinearLayout>
 
-        <Spinner
-            android:id="@+id/extraSpinner"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:minHeight="48dp" />
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:text="Maximum summon hold" android:textColor="@color/text_primary" android:textSize="14sp" />
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+                    <EditText android:id="@+id/holdMinInput" android:layout_width="0dp" android:layout_height="50dp" android:layout_weight="1" android:hint="From (ms)" android:inputType="number" />
+                    <EditText android:id="@+id/holdMaxInput" android:layout_width="0dp" android:layout_height="50dp" android:layout_marginStart="8dp" android:layout_weight="1" android:hint="To (ms)" android:inputType="number" />
+                </LinearLayout>
 
-        <Button
-            android:id="@+id/btnTestExtra"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Test tap on the extra point" />
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:text="Pause between loops" android:textColor="@color/text_primary" android:textSize="14sp" />
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+                    <EditText android:id="@+id/loopPauseMinInput" android:layout_width="0dp" android:layout_height="50dp" android:layout_weight="1" android:hint="From (ms)" android:inputType="number" />
+                    <EditText android:id="@+id/loopPauseMaxInput" android:layout_width="0dp" android:layout_height="50dp" android:layout_marginStart="8dp" android:layout_weight="1" android:hint="To (ms)" android:inputType="number" />
+                </LinearLayout>
 
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:paddingTop="16dp"
-            android:text="Times (all in milliseconds)"
-            android:textStyle="bold" />
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:text="Countdown before test actions" android:textColor="@color/text_primary" android:textSize="14sp" />
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+                    <EditText android:id="@+id/countdownMinInput" android:layout_width="0dp" android:layout_height="50dp" android:layout_weight="1" android:hint="From (ms)" android:inputType="number" />
+                    <EditText android:id="@+id/countdownMaxInput" android:layout_width="0dp" android:layout_height="50dp" android:layout_marginStart="8dp" android:layout_weight="1" android:hint="To (ms)" android:inputType="number" />
+                </LinearLayout>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
 
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:textSize="12sp"
-            android:text="Type the same number in both boxes for a fixed time, or a range (for example 500 and 1000) to use a random time in that range every time." />
+        <com.google.android.material.card.MaterialCardView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="12dp" app:cardBackgroundColor="@color/surface" app:cardCornerRadius="20dp" app:cardElevation="1dp" app:strokeColor="@color/border_subtle" app:strokeWidth="1dp">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="16dp">
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Loop behaviour &amp; safety" android:textColor="@color/text_primary" android:textSize="17sp" android:textStyle="bold" />
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="Number of loops (0 = keep running until stopped)" android:textColor="@color/text_secondary" android:textSize="13sp" />
+                <EditText android:id="@+id/loopsInput" android:layout_width="match_parent" android:layout_height="50dp" android:hint="0" android:inputType="number" />
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="Stop after this many consecutive problem loops" android:textColor="@color/text_secondary" android:textSize="13sp" />
+                <EditText android:id="@+id/failedLoopsInput" android:layout_width="match_parent" android:layout_height="50dp" android:hint="5" android:inputType="number" />
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="Sort passes per loop" android:textColor="@color/text_secondary" android:textSize="13sp" />
+                <EditText android:id="@+id/sortPassesInput" android:layout_width="match_parent" android:layout_height="50dp" android:hint="3" android:inputType="number" />
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="Maximum drags in one sort pass (0 = all)" android:textColor="@color/text_secondary" android:textSize="13sp" />
+                <EditText android:id="@+id/sortMovesInput" android:layout_width="match_parent" android:layout_height="50dp" android:hint="20" android:inputType="number" />
+                <CheckBox android:id="@+id/checkIdleStop" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Stop automatically when nothing is left to do" android:textColor="@color/text_primary" />
+                <CheckBox android:id="@+id/checkSwap" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Allow sorting by swapping with different tiles" android:textColor="@color/text_primary" />
+                <CheckBox android:id="@+id/checkVerify" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Verify the board after actions" android:textColor="@color/text_primary" />
+                <CheckBox android:id="@+id/checkReread" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Read the board again after every merge (slower)" android:textColor="@color/text_primary" />
+                <CheckBox android:id="@+id/checkPreview" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Preview planned moves without touching the board" android:textColor="@color/text_primary" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
 
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:paddingTop="6dp"
-            android:text="Drag duration: how long each drag takes"
-            android:textSize="12sp" />
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal">
-
-            <EditText
-                android:id="@+id/dragMinInput"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:hint="from (ms)"
-                android:inputType="number" />
-
-            <EditText
-                android:id="@+id/dragMaxInput"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:hint="to (ms)"
-                android:inputType="number" />
-        </LinearLayout>
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:paddingTop="6dp"
-            android:text="Pause after each move (also the delay per merge)"
-            android:textSize="12sp" />
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal">
-
-            <EditText
-                android:id="@+id/pauseMinInput"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:hint="from (ms)"
-                android:inputType="number" />
-
-            <EditText
-                android:id="@+id/pauseMaxInput"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:hint="to (ms)"
-                android:inputType="number" />
-        </LinearLayout>
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:paddingTop="6dp"
-            android:text="Longest summon hold"
-            android:textSize="12sp" />
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal">
-
-            <EditText
-                android:id="@+id/holdMinInput"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:hint="from (ms)"
-                android:inputType="number" />
-
-            <EditText
-                android:id="@+id/holdMaxInput"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:hint="to (ms)"
-                android:inputType="number" />
-        </LinearLayout>
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:paddingTop="6dp"
-            android:text="Pause between loops"
-            android:textSize="12sp" />
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal">
-
-            <EditText
-                android:id="@+id/loopPauseMinInput"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:hint="from (ms)"
-                android:inputType="number" />
-
-            <EditText
-                android:id="@+id/loopPauseMaxInput"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:hint="to (ms)"
-                android:inputType="number" />
-        </LinearLayout>
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:paddingTop="6dp"
-            android:text="Countdown before a test button starts (time to switch to the game)"
-            android:textSize="12sp" />
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal">
-
-            <EditText
-                android:id="@+id/countdownMinInput"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:hint="from (ms)"
-                android:inputType="number" />
-
-            <EditText
-                android:id="@+id/countdownMaxInput"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:hint="to (ms)"
-                android:inputType="number" />
-        </LinearLayout>
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:paddingTop="16dp"
-            android:text="Loop"
-            android:textStyle="bold" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Number of loops (0 = until stopped or nothing is left to do)"
-            android:textSize="12sp" />
-
-        <EditText
-            android:id="@+id/loopsInput"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:inputType="number" />
-
-        <CheckBox
-            android:id="@+id/checkIdleStop"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Stop by itself when nothing was left to do for two loops in a row (off: keep looping until you stop it)" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Stop after this many loops in a row that hit a problem (a problem otherwise just starts the next loop)"
-            android:textSize="12sp" />
-
-        <EditText
-            android:id="@+id/failedLoopsInput"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:inputType="number" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:paddingTop="8dp"
-            android:text="Sort passes per loop (the board is read again between passes, so a lag spike that made a drag miss gets fixed; stops early when it is sorted)"
-            android:textSize="12sp" />
-
-        <EditText
-            android:id="@+id/sortPassesInput"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:inputType="number" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Most drags in one sort pass (0 = all of them). A smaller number means the board is checked more often."
-            android:textSize="12sp" />
-
-        <EditText
-            android:id="@+id/sortMovesInput"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:inputType="number" />
-
-        <CheckBox
-            android:id="@+id/checkSwap"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Swap tiles when sorting: dropping a tile on a tile of a different level swaps them (the sort never drops on the same level). Unticked: only drop on empty squares." />
-
-        <CheckBox
-            android:id="@+id/checkReread"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Merge chain: read the board again after every merge. Unticked (recommended): the whole chain is planned from one scan, like the sort, and nothing is read while tiles are moving." />
-
-        <CheckBox
-            android:id="@+id/checkVerify"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Safety checks: confirm each merge and the board after each step (slower, recommended)" />
-
-        <CheckBox
-            android:id="@+id/checkPreview"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Preview only for the Sort / Merge test buttons (the loop always runs for real)" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:paddingTop="16dp"
-            android:text="Loop steps, in order (tick = on)"
-            android:textStyle="bold" />
-
-        <LinearLayout
-            android:id="@+id/stepsContainer"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical" />
-
-        <Button
-            android:id="@+id/btnBattery"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text="Battery optimization settings" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:textSize="12sp"
-            android:text="For long runs, set MyApp to Unrestricted battery use. The floating panel keeps the screen on while it is showing. Settings save automatically when you leave this screen." />
-
+        <com.google.android.material.card.MaterialCardView android:layout_width="match_parent" android:layout_height="wrap_content" app:cardBackgroundColor="@color/surface" app:cardCornerRadius="20dp" app:cardElevation="1dp" app:strokeColor="@color/border_subtle" app:strokeWidth="1dp">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="16dp">
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Loop step order" android:textColor="@color/text_primary" android:textSize="17sp" android:textStyle="bold" />
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:layout_marginBottom="8dp" android:text="Enable the actions you want in the automatic loop. Use the arrows to change their order." android:textColor="@color/text_secondary" android:textSize="12sp" />
+                <LinearLayout android:id="@+id/stepsContainer" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
 
     </LinearLayout>
 </ScrollView>

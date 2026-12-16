@@ -74,17 +74,18 @@ Text reading is slow, so it is avoided: (1) every tile picture already in the Ti
 
 Every tile the reader looks at is remembered as a small picture of its number. In **Tile Library** you give pictures a level and lock them. The reader first finds where the number really is inside the box (calibrated points are a few pixels off, differently in each box), cuts out an aligned picture, and compares it with your locked pictures. A clear match (similarity 0.91 or more, and no other level nearly as close) gives the level straight away, in any box, with no text reading, which also makes scans faster. Only if nothing matches is the number read as text, and the text reading also uses the located spot. Several pictures can share one level, because the background behind the number changes. Confident reads are saved as "not confirmed", unsure or unreadable ones as "needs a level" (with the reader's guess shown). Typical use: tap **Read Grid Numbers**, open Tile Library, fix the "needs a level" pictures, check the rest, and lock them (or **Lock all with a level** once checked). Pictures saved by the first version are re-aligned automatically.
 
-## App layout: tabs, loadouts, Code (built, needs on-device testing)
+## App layout: redesigned navigation and screens
 
-The app is now one screen with tabs:
-- **Run**: service status, loadouts (choose, New, Rename, Delete), the floating panel, Start Loop, and the one-piece tests (Merge Chain, Sort Board, Hold Summon, Test Tap).
-- **Setup**: Set Up Grid, Set Click Point, Read Grid Numbers, View Last Result, and the list of saved grids and click points (use or delete).
-- **Loadout**: the settings of the active loadout (grid, click points, all times, loop options, sort and merge options, step order). Saves when you leave the tab.
-- **Clicks**: the custom clicks and drags of the active loadout.
-- **Library**: the Tile Library.
-- **Code**: read-only copies of the files that decide how sorting, merging and reading work (BoardPlanner, AutomationService, GridReader, TileVision, TileLibrary) with a **Copy** button.
+The main screen now uses a five-item bottom navigation so core areas are always one tap away:
+- **Home**: service status, active loadout, start loop, floating controls, click window, individual action tests and the latest run result.
+- **Builder**: the active loadout's custom action sequence, repeat count, run/clear controls, recording, text/image detection, built-in sort/merge/summon/wait steps, and a direct link to advanced logic.
+- **Setup**: board-grid calibration, click-point calibration, OCR read test, last scan result, and saved grids/click points. This is now a first-class bottom-navigation destination rather than a hidden screen.
+- **Library**: recognized tile pictures, level confirmation, locking and cleanup.
+- **More**: a directory for **Loadouts & loop settings**, **Values / functions / Termux**, and the **Code reference**.
 
-**Loadouts** are named sets of settings, step order and custom clicks. Your earlier setup is **Loadout 1**: it keeps using the same files, so nothing was copied or lost. **New** makes a copy of the current loadout. Grids, click points and the Tile Library are shared by all loadouts. The floating panel has a **Loadout** button that switches to the next loadout (not while something is running). The files shown in the Code tab are copies kept in `app/src/main/assets/code/`; they are refreshed whenever a build is prepared.
+The visual redesign uses a compact top app bar, bottom navigation, grouped cards, clearer action labels, and larger touch targets. Existing storage formats and automation logic are retained; this is a navigation and presentation refactor, not a rewrite of the engine.
+
+**Loadouts** remain named sets of loop settings, step order and custom clicks. Grids, click points and the Tile Library are shared. The Home screen still provides New, Rename and Delete for loadouts; detailed loop settings are under More → Loadouts & loop settings.
 
 ## Times in milliseconds, with random ranges (built, needs on-device testing)
 
@@ -95,18 +96,18 @@ Every time in the app is in milliseconds (drag duration, pause after each move, 
 There are two floating windows, and each switches into the other:
 - **Run window**: Loadout (tap to switch to the next loadout), Start, Stop, **Clicks ▸** (opens the click window) and Hide.
 - **Click window** (auto-clicker style): a toolbar and a status bar. Toolbar: ▶ run the list, ● add a hold, ＋ add a tap, ↗ add a swipe, ƒ add a step (Sort, Merge, Summon, Wait), − remove the last step, ✓ save (everything is saved as you go), ⚙ open the app, ◉ show or hide the markers, ⇄ switch to the run window, ⟳ switch loadout, ✕ close. Tap the top arrow to collapse it. Status bar: ■ stop, ⏸ pause, loop and step counters, a timer, and the loadout name. Both windows can be dragged.
-- **Markers**: numbered circles on the real screen. Drag one onto a spot (a swipe has a and b). **Tap a marker** to open that step's settings (touch and hold time, delay after the step, repetitions, anti-detection offset, delete). Android may refuse to open the settings screen from a floating window; the app then says so, and the same settings are in the Clicks tab.
+- **Markers**: numbered circles on the real screen. Drag one onto a spot (a swipe has a and b). **Tap a marker** to open that step's settings (touch and hold time, delay after the step, repetitions, anti-detection offset, delete). Android may refuse to open the settings screen from a floating window; the app then says so, and the same settings are in the Builder screen.
 - **Holds** can be any length (seconds, minutes, hours): the hold is chained from short pieces of one press.
-- The list (per loadout) can mix taps, swipes, holds, waits and the app's own **Sort, Merge and Summon** steps, in any order, each with its own repetitions and times (every time is a from/to range in milliseconds). It runs once or repeats as set in the Clicks tab, and it is also a step of the loop.
+- The list (per loadout) can mix taps, swipes, holds, waits and the app's own **Sort, Merge and Summon** steps, in any order, each with its own repetitions and times (every time is a from/to range in milliseconds). It runs once or repeats as set in the Builder screen, and it is also a step of the loop.
 - The toolbar and markers hide while something runs (they would block touches and show up in screenshots); the small status bar stays. Keep windows off the grid.
 
 ## Running notification (built, needs on-device testing)
 
-While a job is running or a floating window is on, an ongoing notification shows "MyApp is running" (or "MyApp windows are on") with the current status and, during a job, a **Stop** button; tapping it opens the app. On Android 13 and newer the Run tab shows an **Allow notifications** button until the permission is granted. It is a normal ongoing notification, not a foreground service, so on newer Android versions it can be swiped away; it comes back with the next status update. It disappears when nothing is running.
+While a job is running or a floating window is on, an ongoing notification shows "MyApp is running" (or "MyApp windows are on") with the current status and, during a job, a **Stop** button; tapping it opens the app. On Android 13 and newer the Home screen shows an **Allow notifications** button until the permission is granted. It is a normal ongoing notification, not a foreground service, so on newer Android versions it can be swiped away; it comes back with the next status update. It disappears when nothing is running.
 
 ## Loop behaviour
 
-A problem inside a loop (a missed drag, a board that hasn't settled after a lag spike, a failed screenshot) does not end the run: the next loop starts with a fresh read. The run ends when you stop it, when the loop count is reached, after the set number of problems in a row (Loadout tab, default 5), or, if you tick it, when nothing was left to do for two loops. The reason it ended stays on the Run tab as "Last run ended ...".
+A problem inside a loop (a missed drag, a board that hasn't settled after a lag spike, a failed screenshot) does not end the run: the next loop starts with a fresh read. The run ends when you stop it, when the loop count is reached, after the set number of problems in a row (More → Loadouts & loop settings, default 5), or, if you tick it, when nothing was left to do for two loops. The reason it ended stays on the Home screen as "Last run ended ...".
 
 ## Loop, step order, settings and floating panel (built, needs on-device testing)
 
@@ -126,12 +127,20 @@ Both read the board first, plan the drags, then perform them. Only tiles read co
 ## Stable signing key
 `app/debug-shared.p12` is a debug-only signing key so every GitHub build is signed the same way and installs over the previous one. Do not use it for a Play Store release.
 
-## Roadmap (not yet built)
-- **#1 (rest) - auto-sort:** use the OCR numbers to drag tiles highest to lowest at an adjustable speed
-- **#3 - Manual click set:** record arbitrary tap points as a reusable action list
-- **#4 - Sequencer:** chain #1/#3/#5 in a user-defined order
-- **#5 - Auto-merge:** find the lowest tile, merge it with a matching neighbour, wait an adjustable delay, repeat
-- Floating start/stop panel over the game, keep-alive/battery settings, in-app profile management
+## Remaining roadmap (not yet built)
+
+The current code already includes tap / swipe / hold automation, gesture recording, a custom step sequence, basic screen text and picture detection, OCR-backed values, conditional/group steps, reusable functions, Termux handoff, grid calibration, board reading, tile recognition, sort / merge planning, loadouts and floating controls.
+
+The larger follow-on ideas that are still missing or incomplete are:
+- Natural-language / AI-assisted workflow generation.
+- A true visual drag-and-drop node editor; current workflows are a linear list with structured group/condition steps.
+- Time-based and recurring automation schedules.
+- Script import/export, shareable workflow packages and backup/restore UI.
+- A script marketplace or plugin system.
+- Richer run history, diagnostics and analytics.
+- Broader semantic UI understanding beyond the current OCR and saved-picture matching.
+
+These are roadmap items, not claims that the current app already supports them. See `PROJECT_STATUS_AND_UI.md` for a feature-by-feature status and verification limits.
 
 ## Updating the project on your phone
 

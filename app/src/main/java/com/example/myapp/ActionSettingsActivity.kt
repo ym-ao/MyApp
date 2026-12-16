@@ -20,7 +20,7 @@ import com.example.myapp.storage.CustomActions
 /**
  * The settings of one step of the custom list, shown as a dialog (like an auto clicker's "Tap Settings"):
  * touch and hold time, delay after the step, repetitions and anti-detection. Opened by tapping a marker
- * in the click window, or from the Clicks tab. Every time is in milliseconds, from and to.
+ * in the click window, or from the Builder screen. Every time is in milliseconds, from and to.
  */
 class ActionSettingsActivity : AppCompatActivity() {
 

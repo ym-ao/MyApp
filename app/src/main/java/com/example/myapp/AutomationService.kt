@@ -1074,7 +1074,7 @@ class AutomationService : AccessibilityService() {
     private fun runCustom(onFinished: (Boolean, String) -> Unit) {
         val data = ActionStore.load(this)
         if (data.actions.isEmpty()) {
-            onFinished(false, "The custom list is empty. Add steps with the click window or in the Clicks tab.")
+            onFinished(false, "The custom list is empty. Add steps with the click window or in the Builder screen.")
             return
         }
         val (w, h) = screenSize()
@@ -1303,7 +1303,7 @@ class AutomationService : AccessibilityService() {
         val settings = SettingsStore.load(this)
         val profile = loadGrid(settings)
         if (profile == null) {
-            onDone(false, "no grid is chosen in the Loadout tab")
+            onDone(false, "no grid is chosen in More → Loadouts & loop settings")
             return
         }
         when (type) {
@@ -1540,7 +1540,7 @@ class AutomationService : AccessibilityService() {
         }
         mainHandler.postDelayed({
             if (!ActionSettingsActivity.opened) {
-                toast("Android didn't open the settings from here. Open the app, Clicks tab, and tap step ${index + 1}.")
+                toast("Android didn't open the settings from here. Open the app, Builder screen, and tap step ${index + 1}.")
             }
         }, 1500L)
     }
@@ -1562,7 +1562,7 @@ class AutomationService : AccessibilityService() {
                 data.screenWidth = w
                 data.screenHeight = h
             } else if ((data.screenWidth > data.screenHeight) != (w > h)) {
-                toast("The saved clicks and drags were recorded in the other orientation. Rotate back, or clear them in the Clicks tab.")
+                toast("The saved clicks and drags were recorded in the other orientation. Rotate back, or clear them in the Builder screen.")
                 return
             }
         }
@@ -1584,7 +1584,7 @@ class AutomationService : AccessibilityService() {
                 ActionType.CLICK -> "Tap ${n + 1} added: drag its marker onto the spot, tap it for settings"
                 ActionType.HOLD -> "Hold ${n + 1} added (1000 ms): drag its marker onto the spot, tap it to set the time"
                 ActionType.DRAG -> "Swipe ${n + 1} added: put marker a at the start and b at the end"
-                ActionType.WAIT -> "Wait added as step ${n + 1} (1000 ms): change it in the Clicks tab"
+                ActionType.WAIT -> "Wait added as step ${n + 1} (1000 ms): change it in the Builder screen"
                 ActionType.SORT -> "Sort added as step ${n + 1}"
                 ActionType.MERGE -> "Merge added as step ${n + 1}"
                 ActionType.SUMMON -> "Summon added as step ${n + 1}"
@@ -1628,7 +1628,7 @@ class AutomationService : AccessibilityService() {
         }
         val all = LoadoutStore.list(this)
         if (all.size < 2) {
-            toast("Only one loadout. Make more in the Run tab of the app.")
+            toast("Only one loadout. Make more in the Home screen of the app.")
             return
         }
         val i = all.indexOfFirst { it.id == LoadoutStore.activeId(this) }
@@ -1743,17 +1743,29 @@ class AutomationService : AccessibilityService() {
         val density = resources.displayMetrics.density
         fun px(dp: Int) = (dp * density).toInt()
 
-        val teal = Color.parseColor("#0F5C6E")
-        val light = Color.argb(240, 245, 247, 248)
+        val teal = Color.parseColor("#3659C9")
+        val light = Color.argb(246, 255, 255, 255)
         fun rounded(color: Int, radiusDp: Int) = GradientDrawable().apply {
             setColor(color)
             cornerRadius = px(radiusDp).toFloat()
+            setStroke(px(1), Color.parseColor("#DDE4F0"))
         }
+        val hints = mapOf(
+            "▶" to "Play your steps", "●" to "Add a hold", "＋" to "Add a tap", "↗" to "Add a swipe",
+            "☰" to "Sort, merge, summon, wait", "−" to "Remove the last step", "✓" to "Everything is saved",
+            "⚙" to "Open MyApp", "◉" to "Show or hide the markers", "⇄" to "Switch to the run window",
+            "⟳" to "Switch loadout", "✕" to "Close this window", "⏺" to "Record: do taps and swipes yourself",
+            "🔍" to "Find text or a picture", "ƒx" to "Functions, values, blocks, Termux",
+            "■" to "Stop", "⏸" to "Pause", "▾" to "Drag to move this window"
+        )
         fun tool(label: String, onClick: () -> Unit): TextView = TextView(this).apply {
+            contentDescription = hints[label] ?: label
+            setOnLongClickListener { toast(hints[label] ?: label); true }
             text = label
             textSize = 20f
             gravity = Gravity.CENTER
             setTextColor(teal)
+            background = rounded(Color.parseColor("#EEF2FF"), 10)
             setOnClickListener { onClick() }
         }
         val cell = { LinearLayout.LayoutParams(px(44), px(44)) }
@@ -1786,7 +1798,7 @@ class AutomationService : AccessibilityService() {
         buttons.addView(row(tool("▶") { startCustomFromWindow() }, tool("●") { addAction(ActionType.HOLD) }))
         buttons.addView(row(tool("＋") { addAction(ActionType.CLICK) }, tool("↗") { addAction(ActionType.DRAG) }))
         buttons.addView(row(
-            tool("ƒ") { featureMenu.visibility = if (featureMenu.visibility == View.VISIBLE) View.GONE else View.VISIBLE },
+            tool("☰") { featureMenu.visibility = if (featureMenu.visibility == View.VISIBLE) View.GONE else View.VISIBLE },
             tool("−") { removeLastAction() }
         ))
         buttons.addView(row(
@@ -1822,7 +1834,7 @@ class AutomationService : AccessibilityService() {
         val statusText = TextView(this).apply {
             text = "Ready"
             textSize = 14f
-            setTextColor(Color.BLACK)
+            setTextColor(Color.parseColor("#172033"))
             setPadding(px(8), 0, px(8), 0)
         }
         val loadoutLabel = TextView(this).apply {
@@ -1917,12 +1929,16 @@ class AutomationService : AccessibilityService() {
 
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setBackgroundColor(Color.argb(215, 24, 24, 36))
-            setPadding(px(6), px(4), px(6), px(6))
+            background = GradientDrawable().apply {
+                setColor(Color.argb(246, 255, 255, 255))
+                cornerRadius = px(16).toFloat()
+                setStroke(px(1), Color.parseColor("#DDE4F0"))
+            }
+            setPadding(px(8), px(7), px(8), px(8))
         }
         val status = TextView(this).apply {
-            text = "MyApp: Ready (drag me)"
-            setTextColor(Color.WHITE)
+            text = "MyApp: Ready  ·  drag to move"
+            setTextColor(Color.parseColor("#172033"))
             textSize = 11f
             setPadding(0, 0, 0, px(2))
         }
@@ -1931,8 +1947,11 @@ class AutomationService : AccessibilityService() {
             setTextColor(Color.WHITE)
             textSize = 13f
             gravity = Gravity.CENTER
-            setBackgroundColor(color)
-            setPadding(px(10), px(8), px(10), px(8))
+            background = GradientDrawable().apply {
+                setColor(color)
+                cornerRadius = px(11).toFloat()
+            }
+            setPadding(px(12), px(10), px(12), px(10))
             setOnClickListener { onClick() }
         }
         fun row(left: TextView, right: TextView): LinearLayout = LinearLayout(this).apply {
@@ -1944,13 +1963,13 @@ class AutomationService : AccessibilityService() {
             LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
         ).apply { topMargin = px(4) } }
 
-        val green = Color.parseColor("#2E7D32")
-        val red = Color.parseColor("#C62828")
-        val blue = Color.parseColor("#1565C0")
-        val grey = Color.parseColor("#546E7A")
+        val green = Color.parseColor("#16865B")
+        val red = Color.parseColor("#C0392B")
+        val blue = Color.parseColor("#3659C9")
+        val grey = Color.parseColor("#697586")
 
         root.addView(status)
-        val loadoutButton = button("", Color.parseColor("#00695C")) { cycleLoadout() }
+        val loadoutButton = button("", Color.parseColor("#27439F")) { cycleLoadout() }
         panelLoadoutButton = loadoutButton
         root.addView(loadoutButton, gap())
         root.addView(row(button("Start", green) { onPanelStart() }, button("Stop", red) { onPanelStop() }), gap())
@@ -2028,7 +2047,7 @@ class AutomationService : AccessibilityService() {
     /**
      * Shows an ongoing notification while a job is running or a floating window is on, so it is clear
      * that MyApp is active in the background (an accessibility service shows nothing by itself).
-     * On Android 13 and newer the notification permission must be allowed (Run tab). On newer Android
+     * On Android 13 and newer the notification permission must be allowed (Home screen). On newer Android
      * versions the notification can be swiped away; it comes back with the next status update.
      */
     private fun updateNotification() {

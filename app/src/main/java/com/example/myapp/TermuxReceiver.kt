@@ -8,7 +8,7 @@ import android.content.Intent
  * Lets Termux drive the clicker. From Termux:
  *   am broadcast -n com.example.myapp/.TermuxReceiver -a com.example.myapp.CMD --es token TOKEN --es cmd "run dash"
  * Commands: run NAME (a function) | list (the current steps) | tap X Y [MS] | set NAME VALUE | stop
- * The token is shown in the Values tab; without it nothing happens.
+ * The token is shown in the More → Values & logic; without it nothing happens.
  */
 class TermuxReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {

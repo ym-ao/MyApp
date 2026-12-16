@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:id="@+id/nav_home" android:icon="@drawable/ic_home_24" android:title="Home" />
+    <item android:id="@+id/nav_builder" android:icon="@drawable/ic_workflow_24" android:title="Builder" />
+    <item android:id="@+id/nav_setup" android:icon="@drawable/ic_tune_24" android:title="Setup" />
+    <item android:id="@+id/nav_library" android:icon="@drawable/ic_library_24" android:title="Library" />
+    <item android:id="@+id/nav_more" android:icon="@drawable/ic_more_24" android:title="More" />
+</menu>

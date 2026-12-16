@@ -19,7 +19,7 @@ import com.example.myapp.storage.CustomActions
 import com.example.myapp.storage.SettingsStore
 
 /**
- * The Clicks tab: the custom list of the active loadout (taps, swipes, holds, waits and the app's own
+ * The Builder screen: the custom list of the active loadout (taps, swipes, holds, waits and the app's own
  * sort, merge and summon steps): see it, open a step's settings, reorder, delete, add steps, run it.
  */
 class ClicksFragment : Fragment() {
@@ -50,8 +50,17 @@ class ClicksFragment : Fragment() {
                 toast("Click window is showing. Open the game and add taps, swipes and holds.")
             }
         }
-        binding.btnSetup.setOnClickListener { startActivity(Intent(requireContext(), SetupActivity::class.java)) }
+        binding.btnSetup.setOnClickListener { (activity as? MainActivity)?.openSetup() }
         binding.btnAddStep.setOnClickListener { addStepDialog() }
+        binding.btnOpenLogic.setOnClickListener { (activity as? MainActivity)?.openMorePage(MainActivity.PAGE_LOGIC) }
+        binding.btnRecord.setOnClickListener {
+            val service = AutomationService.instance
+            if (service == null) toast("Enable the accessibility service first") else service.startRecording()
+        }
+        binding.btnDetect.setOnClickListener {
+            val service = AutomationService.instance
+            if (service == null) toast("Enable the accessibility service first") else service.addDetect()
+        }
         binding.btnRunOnce.setOnClickListener {
             saveRepeat()
             val service = AutomationService.instance
@@ -111,7 +120,7 @@ class ClicksFragment : Fragment() {
         shown.addAll(data.actions)
         adapter.notifyDataSetChanged()
         binding.summary.text =
-            if (data.actions.isEmpty()) "The list is empty."
+            if (data.actions.isEmpty()) "Nothing here yet. Open the click window, switch to your game and tap ＋ to add your first tap."
             else "${data.actions.size} step(s)" +
                 if (data.screenWidth > 0) ", positions recorded on a ${data.screenWidth} x ${data.screenHeight} screen" else ""
     }
@@ -127,7 +136,14 @@ class ClicksFragment : Fragment() {
         }
         if (a.type == ActionType.END || a.type == ActionType.ELSE) depth--
         val here = if (ActionStore.cursor(requireContext()) == i + 1) "\n    ➤ new steps go here" else ""
-        return "    ".repeat(depth.coerceAtLeast(0)) + rawTitle(i, a) + here
+        val icon = when (a.type) {
+            ActionType.CLICK -> "👆"; ActionType.DRAG -> "↔"; ActionType.HOLD -> "✋"; ActionType.WAIT -> "⏱"
+            ActionType.GROUP -> "🔁"; ActionType.IFBLOCK, ActionType.IFVAL, ActionType.IF -> "❓"; ActionType.ELSE -> "↪"
+            ActionType.FIND, ActionType.WAITFOR, ActionType.UNTIL -> "🔍"; ActionType.CALL -> "ƒ"
+            ActionType.READ, ActionType.COPY, ActionType.SETVAL, ActionType.WAITVALUE -> "📋"; ActionType.RUNSCRIPT -> "💻"
+            else -> "•"
+        }
+        return "    ".repeat(depth.coerceAtLeast(0)) + icon + " " + rawTitle(i, a) + here
     }
 
     private fun rawTitle(i: Int, a: CustomAction): String = when (a.type) {
@@ -177,10 +193,17 @@ class ClicksFragment : Fragment() {
                     2 -> move(position, position + 1)
                     4 -> { ActionStore.setCursor(requireContext(), position + 1); refresh() }
                     else -> {
-                        data.actions.removeAt(position)
+                        val removed = data.actions.removeAt(position)
                         ActionStore.save(requireContext(), data)
                         AutomationService.instance?.refreshMarkers()
                         refresh()
+                        com.google.android.material.snackbar.Snackbar.make(binding.root, "Step deleted", com.google.android.material.snackbar.Snackbar.LENGTH_LONG)
+                            .setAction("Undo") {
+                                data.actions.add(position.coerceAtMost(data.actions.size), removed)
+                                ActionStore.save(requireContext(), data)
+                                AutomationService.instance?.refreshMarkers()
+                                refresh()
+                            }.show()
                     }
                 }
             }

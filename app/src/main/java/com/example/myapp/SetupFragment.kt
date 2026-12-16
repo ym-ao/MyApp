@@ -18,7 +18,7 @@ import com.example.myapp.storage.ClickPointStorage
 import com.example.myapp.storage.GridStorage
 import com.example.myapp.storage.SettingsStore
 
-/** The Setup tab: set up grids and click points, read the board, and view, choose or delete what is saved. */
+/** The Setup screen: set up grids and click points, read the board, and view, choose or delete what is saved. */
 class SetupFragment : Fragment() {
 
     private enum class Kind { HEADER, GRID, POINT, NOTE }
@@ -68,7 +68,7 @@ class SetupFragment : Fragment() {
             }
             val settings = SettingsStore.load(requireContext())
             if (settings.grid.isBlank()) {
-                Toast.makeText(requireContext(), "Choose a grid in the Loadout tab first", Toast.LENGTH_LONG).show()
+                Toast.makeText(requireContext(), "Choose a grid in More → Loadouts & loop settings first", Toast.LENGTH_LONG).show()
                 return@setOnClickListener
             }
             service.readGridAfterDelay(settings.grid, settings.countdown.pick())

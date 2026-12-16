@@ -26,7 +26,7 @@ import com.example.myapp.storage.PlanStore
 import com.example.myapp.storage.RunLog
 import com.example.myapp.storage.SettingsStore
 
-/** The Run tab: service status, loadouts, the floating panel, the loop, and one-piece tests. */
+/** The Home screen: service status, loadouts, the floating panel, the loop, and one-piece tests. */
 class RunFragment : Fragment() {
 
     private lateinit var binding: FragmentRunBinding
@@ -92,7 +92,7 @@ class RunFragment : Fragment() {
             val service = needService() ?: return@setOnClickListener
             val point = SettingsStore.load(requireContext()).summonPoint
             if (point.isBlank()) {
-                toast("Choose the summon click point in the Loadout tab first")
+                toast("Choose the summon click point in More → Loadouts & loop settings first")
                 return@setOnClickListener
             }
             service.tapPointAfterDelay(point, countdown())
