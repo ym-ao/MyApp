@@ -158,7 +158,7 @@
                     android:layout_height="320dp"
                     android:divider="@color/border_subtle"
                     android:dividerHeight="1dp"
-                    android:footersDividersEnabled="false"
+                    android:footerDividersEnabled="false"
                     android:headerDividersEnabled="false"
                     android:nestedScrollingEnabled="false"
                     android:scrollbars="none" />
