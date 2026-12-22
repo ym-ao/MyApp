@@ -70,7 +70,7 @@ private fun AutomationService.insertBlock(items: List<CustomAction>, inside: Int
     val start = ActionStore.insert(this, data, items)
     ActionStore.save(this, data)
     ActionStore.setCursor(this, start + inside)
-    toast("Block added. New steps now go inside it (Builder screen shows where)")
+    toast("Block added. New steps now go inside it (Steps tab shows where)")
 }
 
 private fun block(type: ActionType, target: String = "", repeat: Int = 1) =
@@ -135,7 +135,7 @@ fun Context.sendToTermux(text: String) {
 }
 
 private val queue = ArrayDeque<String>()
-private var clickerBusy = false
+internal var clickerBusy = false
 
 /** Runs a function (or "@list", the current steps) now, or queues it if the clicker is busy. Termux commands come here. */
 fun AutomationService.runFunctionNow(name: String) {

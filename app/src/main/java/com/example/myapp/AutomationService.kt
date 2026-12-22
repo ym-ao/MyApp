@@ -71,7 +71,7 @@ class AutomationService : AccessibilityService() {
     }
 
     // True from the moment a job (hold, sort, merge) is started until it ends, countdown included.
-    @Volatile private var jobActive = false
+    @Volatile internal var jobActive = false
     @Volatile internal var stopRequested = false
 
     internal val mainHandler = Handler(Looper.getMainLooper())
@@ -1074,7 +1074,7 @@ class AutomationService : AccessibilityService() {
     private fun runCustom(onFinished: (Boolean, String) -> Unit) {
         val data = ActionStore.load(this)
         if (data.actions.isEmpty()) {
-            onFinished(false, "The custom list is empty. Add steps with the click window or in the Builder screen.")
+            onFinished(false, "The custom list is empty. Add steps with the click window or in the Clicks tab.")
             return
         }
         val (w, h) = screenSize()
@@ -1303,7 +1303,7 @@ class AutomationService : AccessibilityService() {
         val settings = SettingsStore.load(this)
         val profile = loadGrid(settings)
         if (profile == null) {
-            onDone(false, "no grid is chosen in More → Loadouts & loop settings")
+            onDone(false, "no grid is chosen in the Loadout tab")
             return
         }
         when (type) {
@@ -1540,7 +1540,7 @@ class AutomationService : AccessibilityService() {
         }
         mainHandler.postDelayed({
             if (!ActionSettingsActivity.opened) {
-                toast("Android didn't open the settings from here. Open the app, Builder screen, and tap step ${index + 1}.")
+                toast("Android didn't open the settings from here. Open the app, Clicks tab, and tap step ${index + 1}.")
             }
         }, 1500L)
     }
@@ -1562,7 +1562,7 @@ class AutomationService : AccessibilityService() {
                 data.screenWidth = w
                 data.screenHeight = h
             } else if ((data.screenWidth > data.screenHeight) != (w > h)) {
-                toast("The saved clicks and drags were recorded in the other orientation. Rotate back, or clear them in the Builder screen.")
+                toast("The saved clicks and drags were recorded in the other orientation. Rotate back, or clear them in the Clicks tab.")
                 return
             }
         }
@@ -1584,7 +1584,7 @@ class AutomationService : AccessibilityService() {
                 ActionType.CLICK -> "Tap ${n + 1} added: drag its marker onto the spot, tap it for settings"
                 ActionType.HOLD -> "Hold ${n + 1} added (1000 ms): drag its marker onto the spot, tap it to set the time"
                 ActionType.DRAG -> "Swipe ${n + 1} added: put marker a at the start and b at the end"
-                ActionType.WAIT -> "Wait added as step ${n + 1} (1000 ms): change it in the Builder screen"
+                ActionType.WAIT -> "Wait added as step ${n + 1} (1000 ms): change it in the Clicks tab"
                 ActionType.SORT -> "Sort added as step ${n + 1}"
                 ActionType.MERGE -> "Merge added as step ${n + 1}"
                 ActionType.SUMMON -> "Summon added as step ${n + 1}"
@@ -1628,7 +1628,7 @@ class AutomationService : AccessibilityService() {
         }
         val all = LoadoutStore.list(this)
         if (all.size < 2) {
-            toast("Only one loadout. Make more in the Home screen of the app.")
+            toast("Only one loadout. Make more in the Run tab of the app.")
             return
         }
         val i = all.indexOfFirst { it.id == LoadoutStore.activeId(this) }
@@ -1743,12 +1743,11 @@ class AutomationService : AccessibilityService() {
         val density = resources.displayMetrics.density
         fun px(dp: Int) = (dp * density).toInt()
 
-        val teal = Color.parseColor("#3659C9")
-        val light = Color.argb(246, 255, 255, 255)
+        val teal = Color.parseColor("#0F5C6E")
+        val light = Color.argb(240, 245, 247, 248)
         fun rounded(color: Int, radiusDp: Int) = GradientDrawable().apply {
             setColor(color)
             cornerRadius = px(radiusDp).toFloat()
-            setStroke(px(1), Color.parseColor("#DDE4F0"))
         }
         val hints = mapOf(
             "▶" to "Play your steps", "●" to "Add a hold", "＋" to "Add a tap", "↗" to "Add a swipe",
@@ -1765,7 +1764,6 @@ class AutomationService : AccessibilityService() {
             textSize = 20f
             gravity = Gravity.CENTER
             setTextColor(teal)
-            background = rounded(Color.parseColor("#EEF2FF"), 10)
             setOnClickListener { onClick() }
         }
         val cell = { LinearLayout.LayoutParams(px(44), px(44)) }
@@ -1834,7 +1832,7 @@ class AutomationService : AccessibilityService() {
         val statusText = TextView(this).apply {
             text = "Ready"
             textSize = 14f
-            setTextColor(Color.parseColor("#172033"))
+            setTextColor(Color.BLACK)
             setPadding(px(8), 0, px(8), 0)
         }
         val loadoutLabel = TextView(this).apply {
@@ -1929,16 +1927,12 @@ class AutomationService : AccessibilityService() {
 
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            background = GradientDrawable().apply {
-                setColor(Color.argb(246, 255, 255, 255))
-                cornerRadius = px(16).toFloat()
-                setStroke(px(1), Color.parseColor("#DDE4F0"))
-            }
-            setPadding(px(8), px(7), px(8), px(8))
+            setBackgroundColor(Color.argb(215, 24, 24, 36))
+            setPadding(px(6), px(4), px(6), px(6))
         }
         val status = TextView(this).apply {
-            text = "MyApp: Ready  ·  drag to move"
-            setTextColor(Color.parseColor("#172033"))
+            text = "MyApp: Ready (drag me)"
+            setTextColor(Color.WHITE)
             textSize = 11f
             setPadding(0, 0, 0, px(2))
         }
@@ -1947,11 +1941,8 @@ class AutomationService : AccessibilityService() {
             setTextColor(Color.WHITE)
             textSize = 13f
             gravity = Gravity.CENTER
-            background = GradientDrawable().apply {
-                setColor(color)
-                cornerRadius = px(11).toFloat()
-            }
-            setPadding(px(12), px(10), px(12), px(10))
+            setBackgroundColor(color)
+            setPadding(px(10), px(8), px(10), px(8))
             setOnClickListener { onClick() }
         }
         fun row(left: TextView, right: TextView): LinearLayout = LinearLayout(this).apply {
@@ -1963,13 +1954,13 @@ class AutomationService : AccessibilityService() {
             LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
         ).apply { topMargin = px(4) } }
 
-        val green = Color.parseColor("#16865B")
-        val red = Color.parseColor("#C0392B")
-        val blue = Color.parseColor("#3659C9")
-        val grey = Color.parseColor("#697586")
+        val green = Color.parseColor("#2E7D32")
+        val red = Color.parseColor("#C62828")
+        val blue = Color.parseColor("#1565C0")
+        val grey = Color.parseColor("#546E7A")
 
         root.addView(status)
-        val loadoutButton = button("", Color.parseColor("#27439F")) { cycleLoadout() }
+        val loadoutButton = button("", Color.parseColor("#00695C")) { cycleLoadout() }
         panelLoadoutButton = loadoutButton
         root.addView(loadoutButton, gap())
         root.addView(row(button("Start", green) { onPanelStart() }, button("Stop", red) { onPanelStop() }), gap())
@@ -2047,7 +2038,7 @@ class AutomationService : AccessibilityService() {
     /**
      * Shows an ongoing notification while a job is running or a floating window is on, so it is clear
      * that MyApp is active in the background (an accessibility service shows nothing by itself).
-     * On Android 13 and newer the notification permission must be allowed (Home screen). On newer Android
+     * On Android 13 and newer the notification permission must be allowed (Run tab). On newer Android
      * versions the notification can be swiped away; it comes back with the next status update.
      */
     private fun updateNotification() {

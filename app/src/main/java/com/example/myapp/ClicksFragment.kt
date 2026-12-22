@@ -19,7 +19,7 @@ import com.example.myapp.storage.CustomActions
 import com.example.myapp.storage.SettingsStore
 
 /**
- * The Builder screen: the custom list of the active loadout (taps, swipes, holds, waits and the app's own
+ * The Clicks tab: the custom list of the active loadout (taps, swipes, holds, waits and the app's own
  * sort, merge and summon steps): see it, open a step's settings, reorder, delete, add steps, run it.
  */
 class ClicksFragment : Fragment() {
@@ -50,17 +50,8 @@ class ClicksFragment : Fragment() {
                 toast("Click window is showing. Open the game and add taps, swipes and holds.")
             }
         }
-        binding.btnSetup.setOnClickListener { (activity as? MainActivity)?.openSetup() }
+        binding.btnSetup.setOnClickListener { startActivity(Intent(requireContext(), SetupActivity::class.java)) }
         binding.btnAddStep.setOnClickListener { addStepDialog() }
-        binding.btnOpenLogic.setOnClickListener { (activity as? MainActivity)?.openMorePage(MainActivity.PAGE_LOGIC) }
-        binding.btnRecord.setOnClickListener {
-            val service = AutomationService.instance
-            if (service == null) toast("Enable the accessibility service first") else service.startRecording()
-        }
-        binding.btnDetect.setOnClickListener {
-            val service = AutomationService.instance
-            if (service == null) toast("Enable the accessibility service first") else service.addDetect()
-        }
         binding.btnRunOnce.setOnClickListener {
             saveRepeat()
             val service = AutomationService.instance
