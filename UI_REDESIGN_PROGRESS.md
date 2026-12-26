@@ -72,6 +72,15 @@ No intentional changes were made to automation algorithms, gesture dispatch, scr
 - Full Android build was not run: no Gradle executable, Gradle wrapper scripts/JAR or Android SDK/dependency classpath is available in this environment.
 - No Android device/emulator is available here; runtime navigation, accessibility, screen-reader, font-scaling, gesture and automation regression tests remain unverified.
 
+## CI resource-linking correction (2026-12-26)
+
+- The supplied GitHub Actions log for commit `b5959133f1811683ca175a5c3d7dbff680656f7e` failed at `:app:processDebugResources`, not Kotlin compilation.
+- Root cause: `colorBackground` was declared as an unqualified theme attribute in both `values/themes.xml` and `values-night/themes.xml`; AAPT2 could not resolve `com.example.myapp:attr/colorBackground`.
+- Corrected both declarations to the Android framework attribute `android:colorBackground`, retaining the existing `@color/app_background` values and both light/dark behavior.
+- Re-parsed all 29 resource XML files successfully and verified the corrected declarations in both themes.
+- Repacked the full source archive and verified ZIP integrity.
+- The corrected source has not yet been rerun through GitHub Actions; CI acceptance remains pending.
+
 ## Final status
 
 The **source-level redesign is complete** across the existing app screens, navigation, dialogs, dynamically built views and floating overlays. Build and device acceptance are separate remaining verification steps; they are not claimed as passed.
