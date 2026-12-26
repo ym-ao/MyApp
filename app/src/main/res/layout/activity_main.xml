@@ -1,20 +1,15 @@
-<?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:orientation="vertical">
+<?xml version='1.0' encoding='utf-8'?>
+<LinearLayout xmlns:ns0="http://schemas.android.com/apk/res/android" xmlns:ns1="http://schemas.android.com/apk/res-auto" ns0:layout_width="match_parent" ns0:layout_height="match_parent" ns0:orientation="vertical" ns0:background="@color/app_background">
 
-    <com.google.android.material.tabs.TabLayout
-        android:id="@+id/tabs"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        app:tabMode="scrollable" />
+    <LinearLayout ns0:layout_width="match_parent" ns0:layout_height="wrap_content" ns0:orientation="vertical" ns0:paddingStart="20dp" ns0:paddingTop="16dp" ns0:paddingEnd="20dp" ns0:paddingBottom="12dp" ns0:background="@color/surface">
 
-    <androidx.viewpager2.widget.ViewPager2
-        android:id="@+id/pager"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1" />
+        <TextView ns0:layout_width="match_parent" ns0:layout_height="wrap_content" ns0:text="MyApp" ns0:textColor="@color/text_primary" ns0:textSize="23sp" ns0:textStyle="bold" />
+
+        <TextView ns0:layout_width="match_parent" ns0:layout_height="wrap_content" ns0:text="AUTOMATION STUDIO  ·  CLICK. AUTOMATE. RELAX." ns0:textColor="@color/text_secondary" ns0:textSize="10sp" ns0:letterSpacing="0.06" />
+    </LinearLayout>
+
+    <androidx.viewpager2.widget.ViewPager2 ns0:id="@+id/pager" ns0:layout_width="match_parent" ns0:layout_height="0dp" ns0:layout_weight="1" ns0:background="@color/app_background" />
+
+    <com.google.android.material.tabs.TabLayout ns0:id="@+id/tabs" ns0:layout_width="match_parent" ns0:layout_height="wrap_content" ns0:background="@color/surface" ns0:elevation="8dp" ns1:tabMode="scrollable" ns1:tabGravity="fill" ns1:tabIndicatorColor="@color/brand_accent" ns1:tabIndicatorHeight="3dp" ns1:tabRippleColor="@color/success_container" ns1:tabTextColor="@color/text_secondary" ns1:tabSelectedTextColor="@color/brand_primary" ns1:tabMinWidth="64dp" />
 
 </LinearLayout>

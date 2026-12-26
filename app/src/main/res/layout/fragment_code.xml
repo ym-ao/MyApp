@@ -1,40 +1,77 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:padding="8dp">
+    android:background="@color/app_background"
+    android:padding="12dp">
+
+    <com.google.android.material.card.MaterialCardView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:cardBackgroundColor="@color/surface"
+        app:cardCornerRadius="16dp"
+        app:cardElevation="1dp"
+        app:strokeColor="@color/outline"
+        app:strokeWidth="1dp">
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="12dp">
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Source reference"
+                android:textColor="@color/text_primary"
+                android:textSize="16sp"
+                android:textStyle="bold" />
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingTop="4dp"
+                android:text="Read-only copies of selected engine files. Choose a file to inspect it, or copy the complete text."
+                android:textColor="@color/text_secondary"
+                android:textSize="12sp" />
+            <Spinner
+                android:id="@+id/fileSpinner"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="48dp" />
+            <Button
+                android:id="@+id/btnCopy"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Copy source file" />
+        </LinearLayout>
+    </com.google.android.material.card.MaterialCardView>
 
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:padding="8dp"
-        android:textSize="12sp"
-        android:text="Read-only. These are the files that decide how sorting, merging and reading work. Choose a file, then tap Copy to copy all of it (or press and hold the text to select part of it)." />
-
-    <Spinner
-        android:id="@+id/fileSpinner"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:minHeight="48dp" />
-
-    <Button
-        android:id="@+id/btnCopy"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="Copy this file" />
+        android:paddingStart="4dp"
+        android:paddingTop="14dp"
+        android:paddingBottom="8dp"
+        android:text="FILE CONTENT"
+        android:textColor="@color/text_secondary"
+        android:textSize="11sp"
+        android:textStyle="bold"
+        android:letterSpacing="0.08" />
 
     <ScrollView
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1">
-
+        android:layout_weight="1"
+        android:background="@drawable/bg_surface_card"
+        android:fillViewport="true">
         <TextView
             android:id="@+id/codeText"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:fontFamily="monospace"
-            android:padding="4dp"
+            android:padding="14dp"
+            android:textColor="@color/text_primary"
             android:textIsSelectable="true"
             android:textSize="11sp" />
     </ScrollView>

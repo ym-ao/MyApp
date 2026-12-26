@@ -141,22 +141,27 @@ class LoadoutFragment : Fragment() {
             val row = LinearLayout(requireContext()).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
+                setPadding((8 * resources.displayMetrics.density).toInt(), (4 * resources.displayMetrics.density).toInt(), (8 * resources.displayMetrics.density).toInt(), (4 * resources.displayMetrics.density).toInt())
+                setBackgroundResource(R.drawable.bg_surface_soft)
             }
             val check = CheckBox(requireContext()).apply {
                 text = "${i + 1}. ${label(step.type)}"
+                setTextColor(requireContext().getColor(R.color.text_primary))
                 isChecked = step.enabled
                 setOnCheckedChangeListener { _, checked -> steps[i] = StepConfig(step.type, checked) }
             }
             row.addView(check, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
 
             val up = Button(requireContext()).apply {
-                text = "▲"
+                text = "↑"
                 isEnabled = i > 0
+                contentDescription = "Move ${label(step.type)} up"
                 setOnClickListener { move(i, i - 1) }
             }
             val down = Button(requireContext()).apply {
-                text = "▼"
+                text = "↓"
                 isEnabled = i < steps.size - 1
+                contentDescription = "Move ${label(step.type)} down"
                 setOnClickListener { move(i, i + 1) }
             }
             row.addView(up)

@@ -18,6 +18,8 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        // The redesigned home screen provides its own compact brand header.
+        supportActionBar?.hide()
 
         binding.pager.adapter = object : FragmentStateAdapter(this) {
             override fun getItemCount(): Int = titles.size

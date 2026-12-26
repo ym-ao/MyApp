@@ -140,3 +140,7 @@ Unzipping over the project adds and replaces files but never deletes files that 
     cd ~/storage/downloads && rm -rf ~/MyApp/app/src && unzip -o MyApp.zip -d ~ && ~/ship.sh "what changed"
 
 Nothing you need lives in `app/src` (grids, click points, loadouts and the library are stored on the phone by the app), and git records the deletions.
+
+## UI redesign documentation
+
+The approved Trust Blue & Emerald Automation Lab redesign is tracked in `DESIGN_SYSTEM.md`, `UI_REDESIGN_PLAN.md`, and `UI_REDESIGN_PROGRESS.md`. These documents describe presentation changes and explicitly preserve the existing automation engine, local data formats, and workflows. The roadmap section above predates several now-implemented features; consult the current source and redesign progress document before treating those old bullets as unfinished work.

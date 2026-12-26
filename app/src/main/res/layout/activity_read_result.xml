@@ -1,33 +1,14 @@
-<?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:orientation="vertical">
+<?xml version='1.0' encoding='utf-8'?>
+<LinearLayout xmlns:ns0="http://schemas.android.com/apk/res/android" ns0:layout_width="match_parent" ns0:layout_height="match_parent" ns0:orientation="vertical" ns0:background="@color/app_background" ns0:padding="12dp">
 
-    <FrameLayout
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1">
+    <FrameLayout ns0:layout_width="match_parent" ns0:layout_height="0dp" ns0:layout_weight="1">
 
-        <ImageView
-            android:id="@+id/resultImage"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:scaleType="fitCenter"
-            android:background="#222222" />
+        <ImageView ns0:id="@+id/resultImage" ns0:layout_width="match_parent" ns0:layout_height="match_parent" ns0:scaleType="fitCenter" ns0:background="@color/canvas_dark" />
 
-        <com.example.myapp.ui.ResultOverlayView
-            android:id="@+id/resultOverlay"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent" />
+        <com.example.myapp.ui.ResultOverlayView ns0:id="@+id/resultOverlay" ns0:layout_width="match_parent" ns0:layout_height="match_parent" />
 
     </FrameLayout>
 
-    <TextView
-        android:id="@+id/summary"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:padding="8dp"
-        android:textSize="13sp" />
+    <TextView ns0:id="@+id/summary" ns0:layout_width="match_parent" ns0:layout_height="wrap_content" ns0:padding="14dp" ns0:textSize="13sp" ns0:background="@drawable/bg_surface_card" ns0:layout_marginTop="6dp" ns0:layout_marginBottom="8dp" ns0:textColor="@color/text_primary" />
 
 </LinearLayout>

@@ -243,15 +243,20 @@ class ClicksFragment : Fragment() {
             val dp = resources.displayMetrics.density
             val box = LinearLayout(context).apply {
                 orientation = LinearLayout.VERTICAL
+                minimumHeight = (60 * dp).toInt()
+                gravity = android.view.Gravity.CENTER_VERTICAL
                 setPadding((12 * dp).toInt(), (10 * dp).toInt(), (12 * dp).toInt(), (10 * dp).toInt())
             }
             box.addView(TextView(context).apply {
                 text = title(position, a)
-                textSize = 16f
+                textSize = 15f
+                setTextColor(requireContext().getColor(R.color.text_primary))
             })
             box.addView(TextView(context).apply {
                 text = detail(a)
                 textSize = 12f
+                setTextColor(requireContext().getColor(R.color.text_secondary))
+                setPadding(0, (3 * dp).toInt(), 0, 0)
             })
             return box
         }

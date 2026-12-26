@@ -1377,9 +1377,11 @@ class AutomationService : AccessibilityService() {
     private fun showMarkers() {
         hideMarkers()
         val data = ActionStore.load(this)
-        val blue = Color.argb(170, 33, 150, 243)
-        val orange = Color.argb(170, 255, 152, 0)
-        val teal = Color.argb(170, 0, 150, 136)
+        val blue = Color.argb(190, Color.red(getColor(R.color.brand_primary)), Color.green(getColor(R.color.brand_primary)), Color.blue(getColor(R.color.brand_primary)))
+        val orangeBase = getColor(R.color.warning)
+        val orange = Color.argb(190, Color.red(orangeBase), Color.green(orangeBase), Color.blue(orangeBase))
+        val accentBase = getColor(R.color.brand_accent)
+        val teal = Color.argb(190, Color.red(accentBase), Color.green(accentBase), Color.blue(accentBase))
         var any = false
         data.actions.forEachIndexed { i, a ->
             when (a.type) {
@@ -1743,8 +1745,9 @@ class AutomationService : AccessibilityService() {
         val density = resources.displayMetrics.density
         fun px(dp: Int) = (dp * density).toInt()
 
-        val teal = Color.parseColor("#0F5C6E")
-        val light = Color.argb(240, 245, 247, 248)
+        val teal = getColor(R.color.brand_primary)
+        val surfaceColor = getColor(R.color.surface)
+        val light = Color.argb(246, Color.red(surfaceColor), Color.green(surfaceColor), Color.blue(surfaceColor))
         fun rounded(color: Int, radiusDp: Int) = GradientDrawable().apply {
             setColor(color)
             cornerRadius = px(radiusDp).toFloat()
@@ -1764,6 +1767,9 @@ class AutomationService : AccessibilityService() {
             textSize = 20f
             gravity = Gravity.CENTER
             setTextColor(teal)
+            setBackground(rounded(light, 10))
+            isClickable = true
+            isFocusable = true
             setOnClickListener { onClick() }
         }
         val cell = { LinearLayout.LayoutParams(px(44), px(44)) }
@@ -1827,17 +1833,17 @@ class AutomationService : AccessibilityService() {
         }
 
         // ----- status bar -----
-        val stop = tool("■") { onPanelStop() }.apply { setTextColor(Color.parseColor("#C62828")) }
+        val stop = tool("■") { onPanelStop() }.apply { setTextColor(getColor(R.color.error)) }
         val pause = tool("⏸") { togglePause() }
         val statusText = TextView(this).apply {
             text = "Ready"
             textSize = 14f
-            setTextColor(Color.BLACK)
+            setTextColor(getColor(R.color.text_primary))
             setPadding(px(8), 0, px(8), 0)
         }
         val loadoutLabel = TextView(this).apply {
             textSize = 11f
-            setTextColor(teal)
+            setTextColor(getColor(R.color.brand_accent))
             setPadding(px(8), 0, px(8), 0)
         }
         val textColumn = LinearLayout(this).apply {
@@ -1927,13 +1933,17 @@ class AutomationService : AccessibilityService() {
 
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setBackgroundColor(Color.argb(215, 24, 24, 36))
-            setPadding(px(6), px(4), px(6), px(6))
+            background = GradientDrawable().apply {
+                setColor(Color.argb(238, Color.red(getColor(R.color.canvas_dark)), Color.green(getColor(R.color.canvas_dark)), Color.blue(getColor(R.color.canvas_dark))))
+                cornerRadius = px(14).toFloat()
+                setStroke(px(1), getColor(R.color.outline))
+            }
+            setPadding(px(8), px(6), px(8), px(8))
         }
         val status = TextView(this).apply {
             text = "MyApp: Ready (drag me)"
             setTextColor(Color.WHITE)
-            textSize = 11f
+            textSize = 12f
             setPadding(0, 0, 0, px(2))
         }
         fun button(label: String, color: Int, onClick: () -> Unit): TextView = TextView(this).apply {
@@ -1941,8 +1951,11 @@ class AutomationService : AccessibilityService() {
             setTextColor(Color.WHITE)
             textSize = 13f
             gravity = Gravity.CENTER
-            setBackgroundColor(color)
-            setPadding(px(10), px(8), px(10), px(8))
+            background = GradientDrawable().apply {
+                setColor(color)
+                cornerRadius = px(10).toFloat()
+            }
+            setPadding(px(10), px(9), px(10), px(9))
             setOnClickListener { onClick() }
         }
         fun row(left: TextView, right: TextView): LinearLayout = LinearLayout(this).apply {
@@ -1954,17 +1967,20 @@ class AutomationService : AccessibilityService() {
             LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
         ).apply { topMargin = px(4) } }
 
-        val green = Color.parseColor("#2E7D32")
-        val red = Color.parseColor("#C62828")
-        val blue = Color.parseColor("#1565C0")
-        val grey = Color.parseColor("#546E7A")
+        val green = getColor(R.color.brand_accent)
+        val red = getColor(R.color.error)
+        val blue = getColor(R.color.brand_primary)
+        val grey = getColor(R.color.surface_variant)
 
         root.addView(status)
-        val loadoutButton = button("", Color.parseColor("#00695C")) { cycleLoadout() }
+        val loadoutButton = button("", blue) { cycleLoadout() }
         panelLoadoutButton = loadoutButton
         root.addView(loadoutButton, gap())
         root.addView(row(button("Start", green) { onPanelStart() }, button("Stop", red) { onPanelStop() }), gap())
-        root.addView(row(button("Clicks ▸", blue) { switchToClickWindow() }, button("Hide", grey) { hidePanel() }), gap())
+        val hideButton = button("Hide", grey) { hidePanel() }.apply {
+            setTextColor(getColor(R.color.text_primary))
+        }
+        root.addView(row(button("Clicks ▸", blue) { switchToClickWindow() }, hideButton), gap())
 
         val params = overlayParams().apply {
             x = 0

@@ -1,0 +1,21 @@
+<resources>
+    <!-- Trust Blue & Emerald: approved Automation Lab palette -->
+    <color name="app_background">#F7F9FC</color>
+    <color name="surface">#FFFFFF</color>
+    <color name="surface_variant">#EDF2F8</color>
+    <color name="surface_elevated">#FFFFFF</color>
+    <color name="text_primary">#10243E</color>
+    <color name="text_secondary">#52657D</color>
+    <color name="brand_primary">#0D4C9B</color>
+    <color name="brand_primary_dark">#09386F</color>
+    <color name="brand_accent">#2FA67A</color>
+    <color name="brand_accent_dark">#237D5C</color>
+    <color name="on_primary">#FFFFFF</color>
+    <color name="on_accent">#FFFFFF</color>
+    <color name="outline">#D8E1EC</color>
+    <color name="divider">#E7EDF4</color>
+    <color name="success_container">#E4F5EE</color>
+    <color name="warning">#C88718</color>
+    <color name="error">#C6283D</color>
+    <color name="canvas_dark">#17283D</color>
+</resources>

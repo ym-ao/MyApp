@@ -146,11 +146,15 @@ class LibraryFragment : Fragment() {
             }
             val image = ImageView(context).apply {
                 setImageBitmap(scaled(entry.thumb, 3))
+                setBackgroundResource(R.drawable.bg_surface_soft)
+                setPadding((4 * dp).toInt(), (4 * dp).toInt(), (4 * dp).toInt(), (4 * dp).toInt())
+                contentDescription = "Saved tile image"
             }
             row.addView(image, LinearLayout.LayoutParams((108 * dp / 2).toInt(), (90 * dp / 2).toInt()))
 
             val text = TextView(context).apply {
-                textSize = 16f
+                textSize = 15f
+                setTextColor(requireContext().getColor(R.color.text_primary))
                 setPadding((12 * dp).toInt(), 0, 0, 0)
                 text = when {
                     entry.value == null && entry.hint != null ->

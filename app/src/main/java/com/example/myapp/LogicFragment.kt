@@ -16,19 +16,39 @@ class LogicFragment : Fragment() {
     private fun fns() = requireContext().getSharedPreferences("myapp_functions", Context.MODE_PRIVATE)
 
     override fun onCreateView(i: LayoutInflater, c: ViewGroup?, s: Bundle?): View {
-        box = LinearLayout(requireContext()).apply { orientation = LinearLayout.VERTICAL; setPadding(24, 16, 24, 16) }
-        return ScrollView(requireContext()).apply { addView(box) }
+        val dp = resources.displayMetrics.density
+        box = LinearLayout(requireContext()).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding((16 * dp).toInt(), (14 * dp).toInt(), (16 * dp).toInt(), (20 * dp).toInt())
+            setBackgroundColor(requireContext().getColor(R.color.app_background))
+        }
+        return ScrollView(requireContext()).apply {
+            setBackgroundColor(requireContext().getColor(R.color.app_background))
+            addView(box)
+        }
     }
 
     override fun onResume() { super.onResume(); draw() }
 
     private fun text(t: String, size: Float = 16f, click: (() -> Unit)? = null) = TextView(requireContext()).apply {
-        text = t; textSize = size; setPadding(8, 20, 8, 20)
         val dp = resources.displayMetrics.density
-        if (size >= 20f) { setTypeface(null, android.graphics.Typeface.BOLD); setPadding(8, (28 * dp).toInt(), 8, 8) }
+        text = t
+        textSize = size
+        setTextColor(requireContext().getColor(if (size <= 12f) R.color.text_secondary else R.color.text_primary))
+        setPadding((12 * dp).toInt(), (12 * dp).toInt(), (12 * dp).toInt(), (12 * dp).toInt())
+        if (size >= 20f) {
+            setTypeface(null, android.graphics.Typeface.BOLD)
+            setPadding((4 * dp).toInt(), (20 * dp).toInt(), (4 * dp).toInt(), (8 * dp).toInt())
+        }
         if (click != null) {
-            minHeight = (48 * dp).toInt()   // easy to hit with a thumb
+            minHeight = (52 * dp).toInt()
             gravity = Gravity.CENTER_VERTICAL
+            setBackgroundResource(R.drawable.bg_surface_card)
+            val params = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
+            params.bottomMargin = (6 * dp).toInt()
+            layoutParams = params
+            isClickable = true
+            isFocusable = true
             setOnClickListener { click() }
         }
     }

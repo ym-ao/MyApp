@@ -12,6 +12,7 @@ import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import com.google.android.material.card.MaterialCardView
 import com.example.myapp.storage.ActionStore
 import com.example.myapp.storage.ActionType
 import com.example.myapp.storage.CustomAction
@@ -93,88 +94,135 @@ class ActionSettingsActivity : AppCompatActivity() {
         box.addView(TextView(this).apply {
             this.text = text
             textSize = 12f
-            setPadding(0, (10 * resources.displayMetrics.density).toInt(), 0, 0)
+            setTextColor(getColor(R.color.text_secondary))
+            setTypeface(typeface, android.graphics.Typeface.BOLD)
+            setPadding(0, (12 * resources.displayMetrics.density).toInt(), 0, 0)
         })
     }
 
     /** Two boxes side by side: from and to. */
     private fun pair(box: LinearLayout, a: EditText, b: EditText) {
         val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        row.addView(a, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
-        row.addView(b, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+        val first = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+        first.marginEnd = (6 * resources.displayMetrics.density).toInt()
+        val second = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+        second.marginStart = (6 * resources.displayMetrics.density).toInt()
+        row.addView(a, first)
+        row.addView(b, second)
         box.addView(row)
     }
 
     private fun buildUi(): View {
         val dp = resources.displayMetrics.density
-        val pad = (20 * dp).toInt()
+        fun px(value: Int) = (value * dp).toInt()
+
         val box = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(pad, pad, pad, pad)
+            setPadding(px(16), px(16), px(16), px(20))
+            setBackgroundColor(getColor(R.color.app_background))
         }
-        box.addView(TextView(this).apply {
+
+        val header = MaterialCardView(this).apply {
+            radius = px(16).toFloat()
+            cardElevation = px(1).toFloat()
+            setCardBackgroundColor(getColor(R.color.surface))
+            strokeWidth = px(1)
+            setStrokeColor(getColor(R.color.outline))
+        }
+        val headerContent = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(px(16), px(14), px(16), px(14))
+        }
+        headerContent.addView(TextView(this).apply {
             text = "${typeName()} settings #${index + 1}"
             textSize = 20f
+            setTextColor(getColor(R.color.text_primary))
+            setTypeface(typeface, android.graphics.Typeface.BOLD)
         })
-        box.addView(TextView(this).apply {
-            text = "Times are in milliseconds. Same number in both boxes = fixed; a range = a random time in it every time."
+        headerContent.addView(TextView(this).apply {
+            text = "Configure timing, repetitions and gesture behavior for this step."
             textSize = 12f
+            setTextColor(getColor(R.color.text_secondary))
+            setPadding(0, px(5), 0, 0)
         })
+        header.addView(headerContent)
+        box.addView(header)
+
+        val formCard = MaterialCardView(this).apply {
+            radius = px(16).toFloat()
+            cardElevation = px(1).toFloat()
+            setCardBackgroundColor(getColor(R.color.surface))
+            strokeWidth = px(1)
+            setStrokeColor(getColor(R.color.outline))
+            val lp = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            )
+            lp.topMargin = px(12)
+            layoutParams = lp
+        }
+        val form = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(px(16), px(8), px(16), px(16))
+        }
 
         val hasHold = action.type == ActionType.CLICK || action.type == ActionType.DRAG ||
             action.type == ActionType.HOLD || action.type == ActionType.WAIT
         if (hasHold) {
             label(
-                box, when (action.type) {
-                    ActionType.CLICK -> "Touch & hold delay (how long the finger stays down), from / to"
-                    ActionType.DRAG -> "Swipe duration, from / to"
-                    ActionType.HOLD -> "Hold time (as long as you want), from / to"
-                    else -> "Wait time, from / to"
+                form, when (action.type) {
+                    ActionType.CLICK -> "Touch & hold duration (milliseconds), from / to"
+                    ActionType.DRAG -> "Swipe duration (milliseconds), from / to"
+                    ActionType.HOLD -> "Hold duration (milliseconds), from / to"
+                    else -> "Wait duration (milliseconds), from / to"
                 }
             )
             val a = number(action.holdMin)
             val b = number(action.holdMax)
             holdMin = a
             holdMax = b
-            pair(box, a, b)
+            pair(form, a, b)
         }
 
-        label(box, "Gesture delay (pause after this step), from / to")
+        label(form, "Delay after this step (milliseconds), from / to")
         waitMin = number(action.waitMin)
         waitMax = number(action.waitMax)
-        pair(box, waitMin, waitMax)
+        pair(form, waitMin, waitMax)
 
-        label(box, "Number of repetitions (done in a row)")
+        label(form, "Number of repetitions")
         repeatInput = EditText(this).apply {
             inputType = InputType.TYPE_CLASS_NUMBER
             setText(action.repeat.toString())
         }
-        box.addView(repeatInput)
+        form.addView(repeatInput)
 
         if (action.type == ActionType.CLICK || action.type == ActionType.DRAG || action.type == ActionType.HOLD) {
             val check = CheckBox(this).apply {
-                text = "Anti-detection: a random offset to the position every time"
+                text = "Randomize touch position slightly (anti-detection)"
                 isChecked = action.jitter > 0
             }
             antiDetection = check
-            box.addView(check)
-            label(box, "Offset size (pixels)")
+            form.addView(check)
+            label(form, "Random position offset (pixels)")
             val offset = EditText(this).apply {
                 inputType = InputType.TYPE_CLASS_NUMBER
                 setText((if (action.jitter > 0) action.jitter else 6).toString())
             }
             offsetInput = offset
-            box.addView(offset)
+            form.addView(offset)
         }
+
+        formCard.addView(form)
+        box.addView(formCard)
 
         val buttons = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.END
-            setPadding(0, (16 * dp).toInt(), 0, 0)
+            setPadding(0, px(12), 0, 0)
         }
         buttons.addView(Button(this).apply {
             text = "Delete"
-            setTextColor(0xFFC62828.toInt())
+            setTextColor(getColor(R.color.error))
             setOnClickListener { delete() }
         })
         buttons.addView(Button(this).apply {
@@ -182,12 +230,15 @@ class ActionSettingsActivity : AppCompatActivity() {
             setOnClickListener { finish() }
         })
         buttons.addView(Button(this).apply {
-            text = "Done"
+            text = "Save changes"
             setOnClickListener { save() }
         })
         box.addView(buttons)
 
-        return ScrollView(this).apply { addView(box) }
+        return ScrollView(this).apply {
+            setBackgroundColor(getColor(R.color.app_background))
+            addView(box)
+        }
     }
 
     private fun readLong(e: EditText, fallback: Long, lo: Long, hi: Long): Long =

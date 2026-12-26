@@ -1,0 +1,20 @@
+<resources>
+    <color name="app_background">#0B1727</color>
+    <color name="surface">#122238</color>
+    <color name="surface_variant">#1A304B</color>
+    <color name="surface_elevated">#1B3049</color>
+    <color name="text_primary">#EDF4FC</color>
+    <color name="text_secondary">#A8B9CC</color>
+    <color name="brand_primary">#4C91E3</color>
+    <color name="brand_primary_dark">#286BB8</color>
+    <color name="brand_accent">#42BD8D</color>
+    <color name="brand_accent_dark">#2FA67A</color>
+    <color name="on_primary">#06182B</color>
+    <color name="on_accent">#062318</color>
+    <color name="outline">#30465F</color>
+    <color name="divider">#263B53</color>
+    <color name="success_container">#163D34</color>
+    <color name="warning">#E8B65C</color>
+    <color name="error">#FF7181</color>
+    <color name="canvas_dark">#07111E</color>
+</resources>
