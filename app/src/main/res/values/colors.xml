@@ -11,11 +11,12 @@
     <color name="brand_accent">#2FA67A</color>
     <color name="brand_accent_dark">#237D5C</color>
     <color name="on_primary">#FFFFFF</color>
-    <color name="on_accent">#FFFFFF</color>
+    <color name="on_accent">#10243E</color>
     <color name="outline">#D8E1EC</color>
     <color name="divider">#E7EDF4</color>
     <color name="success_container">#E4F5EE</color>
     <color name="warning">#C88718</color>
     <color name="error">#C6283D</color>
     <color name="canvas_dark">#17283D</color>
+    <color name="ripple_primary">#220D4C9B</color>
 </resources>

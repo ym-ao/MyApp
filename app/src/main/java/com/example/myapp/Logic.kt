@@ -70,7 +70,7 @@ private fun AutomationService.insertBlock(items: List<CustomAction>, inside: Int
     val start = ActionStore.insert(this, data, items)
     ActionStore.save(this, data)
     ActionStore.setCursor(this, start + inside)
-    toast("Block added. New steps now go inside it (Steps tab shows where)")
+    toast("Block added. New steps now go inside it (Builder > Steps shows where)")
 }
 
 private fun block(type: ActionType, target: String = "", repeat: Int = 1) =

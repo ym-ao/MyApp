@@ -15,6 +15,8 @@ class ReadResultActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         binding = ActivityReadResultBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        supportActionBar?.hide()
+        EdgeToEdge.apply(this, binding.root)
 
         val last = LastReadStore.load(this)
         if (last == null) {

@@ -1074,7 +1074,7 @@ class AutomationService : AccessibilityService() {
     private fun runCustom(onFinished: (Boolean, String) -> Unit) {
         val data = ActionStore.load(this)
         if (data.actions.isEmpty()) {
-            onFinished(false, "The custom list is empty. Add steps with the click window or in the Clicks tab.")
+            onFinished(false, "The custom list is empty. Add steps with the click window or in Builder > Steps.")
             return
         }
         val (w, h) = screenSize()
@@ -1303,7 +1303,7 @@ class AutomationService : AccessibilityService() {
         val settings = SettingsStore.load(this)
         val profile = loadGrid(settings)
         if (profile == null) {
-            onDone(false, "no grid is chosen in the Loadout tab")
+            onDone(false, "no grid is chosen in Builder > Loadouts")
             return
         }
         when (type) {
@@ -1542,7 +1542,7 @@ class AutomationService : AccessibilityService() {
         }
         mainHandler.postDelayed({
             if (!ActionSettingsActivity.opened) {
-                toast("Android didn't open the settings from here. Open the app, Clicks tab, and tap step ${index + 1}.")
+                toast("Android didn't open the settings from here. Open the app, Builder > Steps, and tap step ${index + 1}.")
             }
         }, 1500L)
     }
@@ -1564,7 +1564,7 @@ class AutomationService : AccessibilityService() {
                 data.screenWidth = w
                 data.screenHeight = h
             } else if ((data.screenWidth > data.screenHeight) != (w > h)) {
-                toast("The saved clicks and drags were recorded in the other orientation. Rotate back, or clear them in the Clicks tab.")
+                toast("The saved clicks and drags were recorded in the other orientation. Rotate back, or clear them in Builder > Steps.")
                 return
             }
         }
@@ -1586,7 +1586,7 @@ class AutomationService : AccessibilityService() {
                 ActionType.CLICK -> "Tap ${n + 1} added: drag its marker onto the spot, tap it for settings"
                 ActionType.HOLD -> "Hold ${n + 1} added (1000 ms): drag its marker onto the spot, tap it to set the time"
                 ActionType.DRAG -> "Swipe ${n + 1} added: put marker a at the start and b at the end"
-                ActionType.WAIT -> "Wait added as step ${n + 1} (1000 ms): change it in the Clicks tab"
+                ActionType.WAIT -> "Wait added as step ${n + 1} (1000 ms): change it in Builder > Steps"
                 ActionType.SORT -> "Sort added as step ${n + 1}"
                 ActionType.MERGE -> "Merge added as step ${n + 1}"
                 ActionType.SUMMON -> "Summon added as step ${n + 1}"
@@ -1630,7 +1630,7 @@ class AutomationService : AccessibilityService() {
         }
         val all = LoadoutStore.list(this)
         if (all.size < 2) {
-            toast("Only one loadout. Make more in the Run tab of the app.")
+            toast("Only one loadout. Make more in Builder > Loadouts.")
             return
         }
         val i = all.indexOfFirst { it.id == LoadoutStore.activeId(this) }
@@ -1843,7 +1843,7 @@ class AutomationService : AccessibilityService() {
         }
         val loadoutLabel = TextView(this).apply {
             textSize = 11f
-            setTextColor(getColor(R.color.brand_accent))
+            setTextColor(getColor(R.color.brand_accent_dark))
             setPadding(px(8), 0, px(8), 0)
         }
         val textColumn = LinearLayout(this).apply {
@@ -1976,7 +1976,7 @@ class AutomationService : AccessibilityService() {
         val loadoutButton = button("", blue) { cycleLoadout() }
         panelLoadoutButton = loadoutButton
         root.addView(loadoutButton, gap())
-        root.addView(row(button("Start", green) { onPanelStart() }, button("Stop", red) { onPanelStop() }), gap())
+        root.addView(row(button("Start", green) { onPanelStart() }.apply { setTextColor(getColor(R.color.on_accent)) }, button("Stop", red) { onPanelStop() }), gap())
         val hideButton = button("Hide", grey) { hidePanel() }.apply {
             setTextColor(getColor(R.color.text_primary))
         }
@@ -2054,7 +2054,7 @@ class AutomationService : AccessibilityService() {
     /**
      * Shows an ongoing notification while a job is running or a floating window is on, so it is clear
      * that MyApp is active in the background (an accessibility service shows nothing by itself).
-     * On Android 13 and newer the notification permission must be allowed (Run tab). On newer Android
+     * On Android 13 and newer the notification permission must be allowed (Run destination). On newer Android
      * versions the notification can be swiped away; it comes back with the next status update.
      */
     private fun updateNotification() {

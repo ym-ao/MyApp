@@ -26,6 +26,8 @@ class ClickPointActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         binding = ActivityClickPointBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        supportActionBar?.hide()
+        EdgeToEdge.apply(this, binding.root)
 
         binding.overlay.imageView = binding.screenshotImage
         binding.overlay.singlePoint = true

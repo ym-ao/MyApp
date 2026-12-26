@@ -18,7 +18,7 @@ import com.example.myapp.storage.ClickPointStorage
 import com.example.myapp.storage.GridStorage
 import com.example.myapp.storage.SettingsStore
 
-/** The Setup tab: set up grids and click points, read the board, and view, choose or delete what is saved. */
+/** The Assets > Grid & Click Points destination: set up grids and click points, read the board, and view, choose or delete what is saved. */
 class SetupFragment : Fragment() {
 
     private enum class Kind { HEADER, GRID, POINT, NOTE }
@@ -68,7 +68,7 @@ class SetupFragment : Fragment() {
             }
             val settings = SettingsStore.load(requireContext())
             if (settings.grid.isBlank()) {
-                Toast.makeText(requireContext(), "Choose a grid in the Loadout tab first", Toast.LENGTH_LONG).show()
+                Toast.makeText(requireContext(), "Choose a grid in Builder > Loadouts first", Toast.LENGTH_LONG).show()
                 return@setOnClickListener
             }
             service.readGridAfterDelay(settings.grid, settings.countdown.pick())
@@ -181,7 +181,9 @@ class SetupFragment : Fragment() {
             val dp = resources.displayMetrics.density
             val box = LinearLayout(context).apply {
                 orientation = LinearLayout.VERTICAL
+                minimumHeight = (64 * dp).toInt()
                 setPadding((12 * dp).toInt(), (10 * dp).toInt(), (12 * dp).toInt(), (10 * dp).toInt())
+                if (row.kind == Kind.GRID || row.kind == Kind.POINT) setBackgroundResource(R.drawable.bg_list_row)
             }
             box.addView(TextView(context).apply {
                 text = row.title

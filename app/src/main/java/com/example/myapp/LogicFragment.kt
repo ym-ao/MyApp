@@ -8,7 +8,7 @@ import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.Fragment
 import com.example.myapp.storage.*
 
-/** The Values & Functions tab: see, set, copy and delete everything the if / else steps use. */
+/** The Builder > Values & Functions destination: see, set, copy and delete everything the if / else steps use. */
 class LogicFragment : Fragment() {
 
     private lateinit var box: LinearLayout
@@ -123,7 +123,7 @@ class LogicFragment : Fragment() {
                 if (cur.screenWidth == 0) { cur.screenWidth = fn.screenWidth; cur.screenHeight = fn.screenHeight }
                 cur.actions.addAll(fn.actions)
                 ActionStore.save(requireContext(), cur)
-                Toast.makeText(requireContext(), "Copied to the Steps tab: edit there, then save under the same name to replace it", Toast.LENGTH_LONG).show()
+                Toast.makeText(requireContext(), "Copied to Builder > Steps: edit there, then save under the same name to replace it", Toast.LENGTH_LONG).show()
             }
             .setNeutralButton("Delete") { _, _ ->
                 fns().edit().remove(name).apply()

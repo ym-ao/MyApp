@@ -1,73 +1,84 @@
 # MyApp UI Redesign Progress
 
-## Approved direction
+## Approved design
 
-- [x] Automation Lab visual philosophy approved.
-- [x] Trust Blue & Emerald palette approved.
-- [x] Light and dark theme requirement approved.
+- [x] Automation Lab visual philosophy.
+- [x] Trust Blue & Emerald light palette: `#F7F9FC`, `#FFFFFF`, `#10243E`, `#0D4C9B`, `#2FA67A`.
+- [x] Complementary dark palette and automatic Android DayNight behavior.
+- [x] Complete redesign scope approved; preserve all existing features and technical invariants.
 
-## Implemented in this batch
+## Source-level implementation complete
 
-- [x] Central light color tokens and complementary dark tokens.
-- [x] Material theme colors and reusable button, input, checkbox, radio and list styles.
-- [x] Shared surface and soft-surface drawables.
-- [x] Screen canvas backgrounds and standardized control spacing.
-- [x] Main shell with a compact brand header and bottom-positioned navigation.
-- [x] Run dashboard reorganized into status, loadout, automation and quick-action panels.
-- [x] Steps screen reorganized into sequence controls and a dedicated step-list area.
-- [x] Tile Library reorganized into summary, management actions and saved-reference list.
-- [x] Setup hub reorganized into grid, click-point and OCR actions plus saved profiles.
-- [x] Code viewer reorganized into source selection and readable code panel.
-- [x] Loadout settings section headers and step configuration surface refined.
-- [x] Grid calibration and click-point image workspaces visually separated from controls.
-- [x] Last-read result summary surface refined.
-- [x] Dynamic Values / Functions screen receives theme-aware section hierarchy and selectable cards.
-- [x] Dynamic per-step settings editor reorganized into a header, settings card and action row.
-- [x] Existing six main destinations retained in the same order.
-- [x] Existing layout view IDs preserved for view binding and screen controllers.
+- [x] Central semantic light/dark color tokens and Material theme styles.
+- [x] Theme-aware status/navigation bars, buttons, text fields, checkboxes, radio controls and lists.
+- [x] Reusable card, soft-surface and list-row resources with touch feedback.
+- [x] Edge-to-edge main and utility screens with safe system-bar, display-cutout and keyboard insets.
+- [x] Main shell with brand header and four primary destinations: Run, Builder, Assets, More.
+- [x] New Trust Blue & Emerald robot launcher icon with adaptive-icon and legacy density assets.
+- [x] Builder hub groups the original Steps, Loadouts, and Values & Functions fragments.
+- [x] Assets hub groups the original Tile Library and Grid & Click Points / OCR setup fragments.
+- [x] More keeps the existing Code reference viewer available.
+- [x] Run dashboard hierarchy refined for status, loadout, automation and quick actions.
+- [x] Steps list rows, sequence controls and secondary actions refined.
+- [x] Tile Library rows show the image, level and confirmation/lock state separately.
+- [x] Setup hub exposes grid, click point, OCR, last result and saved profiles.
+- [x] Loadout settings receive a clear title, grouped sections and theme-aware fields.
+- [x] Values & Functions receives theme-aware sections and selectable rows.
+- [x] Code viewer separates source selection from readable code content.
+- [x] Grid calibration and click-point screens receive clear introductions and screenshot workspaces.
+- [x] Last-read result receives an explanatory header and dedicated image canvas.
+- [x] Dynamic per-step editor receives a themed header, grouped form and differentiated actions.
+- [x] Floating run panel, click toolbar, markers and status strip use semantic blue/emerald/error colors.
+- [x] Existing dialogs inherit the Material DayNight theme; delete/cancel actions are visually distinguished where customized.
+- [x] Existing loading, empty, warning, error and success messages remain available and inherit theme colors.
+- [x] README, design system, navigation plan and progress record updated.
+- [x] All original feature fragments and workflows remain accessible; no feature implementation was removed.
 
-## Screen inventory and remaining work
+## Screen inventory
 
-| Screen / workflow | Status |
+| Screen / state | Source-level status |
 |---|---|
-| Main shell and navigation | Redesigned |
+| Main shell / navigation | Redesigned; four grouped destinations |
 | Run dashboard | Redesigned |
-| Steps list and sequence controls | Redesigned |
-| Loadout settings | Visual foundation and section hierarchy applied; full advanced-options grouping still needs refinement |
-| Values and Functions | Theme-aware hierarchy applied; detailed value/function interaction review remains |
-| Tile Library | Screen hierarchy redesigned; tile item presentation depends on its adapter and needs a dedicated review |
-| Code viewer | Screen hierarchy redesigned |
-| Setup hub | Redesigned |
-| Grid calibration | Theme and workspace styling applied; device-size and landscape validation remain |
-| Click-point setup | Theme and workspace styling applied; device-size and landscape validation remain |
-| Last-read result | Summary and canvas styling applied; result-overlay contrast needs device validation |
-| Step settings editor | Redesigned |
-| Floating run/click windows | Service-owned overlays; separate redesign and device validation required |
-| Generated dialogs and confirmation states | Need a dedicated consistency/accessibility pass |
-| Empty, loading, error and success states | Need a dedicated state inventory and polish pass |
+| Steps / custom action list | Redesigned |
+| Add-step and action dialogs | Material DayNight theme; existing behavior retained |
+| Loadout settings | Redesigned hierarchy and theme |
+| Values and Functions | Redesigned hierarchy and theme |
+| Tile Library and level editor | Redesigned rows and theme |
+| Grid / click-point setup hub | Redesigned |
+| Grid calibration | Redesigned title, controls and screenshot workspace |
+| Click-point calibration | Redesigned title, controls and screenshot workspace |
+| OCR / last-read result | Redesigned explanatory header and image canvas |
+| Code reference | Redesigned source selector and code workspace |
+| Individual step settings | Redesigned dynamic form and actions |
+| Floating run panel | Palette and surface aligned; service behavior preserved |
+| Floating click toolbar / markers | Palette and surface aligned; service behavior preserved |
+| Empty / warning / error / success states | Existing messages retained and theme-aware |
 
-## Preservation constraints
+## Regression boundaries
 
-The UI work intentionally avoids changing automation algorithms, gesture dispatch, OCR, board planning, service lifecycle, storage formats, loadout serialization, Termux command semantics, or floating-window behavior. Existing view IDs and layout resource names are retained.
+No intentional changes were made to automation algorithms, gesture dispatch, screenshot capture, OCR, board planning, storage serialization, loadout formats, Termux command handling, page-agent protocol, or accessibility service lifecycle. Navigation groups existing fragments. Existing view IDs, layout resource names, intents and data contracts remain preserved.
 
 ## Verification performed
 
-- Source project extracted from the supplied `MyApp.zip` and inspected.
-- XML parsing completed for all layout, theme, color, drawable and manifest resources.
-- Layout view-ID comparison against the supplied ZIP completed with no removed IDs.
-- Color resource references checked; no unresolved color tokens found.
-- Layout hard-coded hex colors removed in favor of semantic resources.
-- ZIP integrity test passed.
-- APK build not run: the supplied project ZIP does not include `gradlew` / `gradlew.bat`, and no system Gradle executable is installed in this environment.
-- Device screenshots, screen-reader behavior, accessibility font scaling, and interaction regression tests have not been run.
+- Project based on the user's uploaded `MyApp.zip` and previous redesign Batch 01.
+- All 29 XML resource files parsed successfully.
+- Resource-reference audit found no unresolved color, drawable, layout, mipmap, string, style or XML references.
+- Every original layout resource name and every original layout view ID is preserved.
+- Every original project file remains present.
+- Source comparison confirms changes are limited to UI/presentation files, navigation grouping, system-inset and keyboard configuration, launcher branding, user-facing navigation labels and documentation; engine, OCR, board-planning, model, storage, Termux and agent logic were not intentionally modified.
+- `MainActivity.kt` and `HubFragments.kt` compiled successfully against minimal Android/AndroidX API stubs.
+- ZIP integrity will be checked on the final package.
+- Full Android build was not run: no Gradle executable, Gradle wrapper scripts/JAR or Android SDK/dependency classpath is available in this environment.
+- No Android device/emulator is available here; runtime navigation, accessibility, screen-reader, font-scaling, gesture and automation regression tests remain unverified.
 
-## Next work
+## Final status
 
-1. Refine the Loadout editor and dynamic values/functions interaction patterns.
-2. Inspect and redesign tile-library row/item rendering and step-list item rendering.
-3. Review floating run/click overlays without altering service behavior.
-4. Audit dialogs, confirmations, empty/error/loading/success states.
-5. Build the APK in the project's GitHub Actions environment and fix any UI-related build failures.
-6. Perform device acceptance across light/dark themes, small screens, gesture navigation and font scaling.
+The **source-level redesign is complete** across the existing app screens, navigation, dialogs, dynamically built views and floating overlays. Build and device acceptance are separate remaining verification steps; they are not claimed as passed.
 
-This is an implementation milestone, not a declaration that the full redesign is finished.
+## Device / build acceptance still required
+
+1. Run the Android build in GitHub Actions and resolve any compiler/resource failures revealed by the real Android toolchain.
+2. Install the APK and check all four main destinations and every nested destination.
+3. Verify light/dark mode, font scaling, small displays, landscape calibration, dialogs and floating overlays.
+4. Re-run automation, OCR, Termux and storage workflows to confirm no regressions.

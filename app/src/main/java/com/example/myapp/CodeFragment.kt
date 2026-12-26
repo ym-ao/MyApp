@@ -14,7 +14,7 @@ import androidx.fragment.app.Fragment
 import com.example.myapp.databinding.FragmentCodeBinding
 
 /**
- * The Code tab: read-only copies of the files that decide how sorting, merging and reading work,
+ * The More > Code reference destination: read-only copies of the files that decide how sorting, merging and reading work,
  * with a Copy button, so they can be pasted somewhere (for example into a chat).
  */
 class CodeFragment : Fragment() {

@@ -1,56 +1,51 @@
 # MyApp UI Redesign Plan
 
-## Product and architecture baseline
+## Product baseline
 
-The supplied project is a native Android application using Kotlin, XML layouts, AppCompat/Material Components, ViewPager2, fragments, activities, and an AccessibilityService. The automation engine and its local storage are separate from most presentation code. The redesign therefore prioritizes XML resources, screen composition, theme tokens, and presentation-only Kotlin view construction.
+MyApp is a native Android accessibility automation app using Kotlin, XML layouts, AppCompat/Material Components, ViewPager2, fragments, activities and an AccessibilityService. Its engine performs screenshot capture, OCR, gesture dispatch, grid/point management, board planning, action lists, loops, floating controls and Termux integration.
 
-No `plan.md` exists in the supplied project. `README.md` contains a section labelled `Roadmap (not yet built)`, but its items overlap features that the current source already implements (manual click/action lists, sequencing, sort/merge, floating controls, and loadout/profile management). Treat those roadmap bullets as stale historical documentation, not as authorization to add or remove product scope. The source and the current behavior guide are the baseline for existing capabilities.
+No `plan.md` was present in the supplied project. The README includes a stale roadmap section whose items overlap functionality already implemented in source. The uploaded code guide and actual source are therefore the baseline for current scope. No speculative product features are added by this redesign.
 
-## Confirmed existing destinations and workflows
+## Approved design direction
 
-| Destination / workflow | Existing functionality to preserve | Proposed presentation |
+Automation Lab visual philosophy with the exact Trust Blue & Emerald light palette:
+
+- Background `#F7F9FC`
+- Surface `#FFFFFF`
+- Primary text `#10243E`
+- Primary brand `#0D4C9B`
+- Accent `#2FA67A`
+
+A complementary navy/blue/emerald dark palette is provided through Android DayNight resources. Red remains reserved for stop/destructive actions; amber remains semantic for warning/uncertain states.
+
+## Navigation and screen map
+
+| Main destination | Nested destination / workflow | Existing behavior preserved |
 |---|---|---|
-| Run | Accessibility status, loadout selection, start loop, floating windows, individual Merge/Sort/Summon/Test Tap | Status summary, loadout panel, primary run controls, grouped quick actions |
-| Steps | Custom tap/swipe/hold/wait and built-in actions; reorder, edit, delete/undo, repeat count | Sequence overview, clear add/run controls, readable step rows and contextual actions |
-| Loadout | Grid/click point selection, timing ranges, loop behavior, safety settings, ordered loop steps | Grouped configuration sections, concise descriptions, clear advanced settings hierarchy |
-| Values | Named values, Termux commands and permissions, functions | Distinct Termux, Values and Functions sections; selectable rows |
-| Library | Tile images, level assignment, lock, bulk lock and delete-unlocked | Summary, management actions and readable saved tile rows; future grid/gallery only if compatible with current data model |
-| Code | Read-only source copies and copy action | Source selector and readable code workspace |
-| Setup hub | Grid calibration, click points, OCR read, last result, saved profiles | Dedicated setup actions and saved profile list |
-| Grid calibration | Screenshot, manual/fast grid, multiple regions, undo/clear/save | Screenshot-first workspace with distinct calibration controls |
-| Click-point setup | Screenshot, mark/reposition point, save | Screenshot-first point placement workspace |
-| Last-read result | Screenshot and result overlay | Full image canvas and readable result summary |
-| Step settings | Hold/swipe/wait timing, delay, repetitions, jitter, delete/cancel/save | Focused step editor with grouped fields and clear commit actions |
-| Floating run panel | Start/stop, loadout, click window, hide, draggable overlay | High-contrast compact overlay; preserve drag and action behavior |
-| Floating click toolbar | Add tap/swipe/hold, feature steps, recording, find, functions, markers, loadout, status, pause/stop | Compact grouped tool palette and status strip; preserve every action and touch target |
+| Run | Dashboard, service status, loadout selection, start/stop, quick actions, floating windows | Run loop, Merge, Sort, Summon, Test Tap, floating panel and click window |
+| Builder | Steps | Add/edit/reorder/delete actions, run list, repeat count, recording and action settings |
+| Builder | Loadouts | Grid and click-point assignment, timing ranges, loop settings, safety and loop order |
+| Builder | Values & Functions | Values, conditions, groups, functions and Termux setup/commands |
+| Assets | Tile Library | Tile image references, level assignment, locking and bulk actions |
+| Assets | Grid & Click Points | Grid profiles, calibration, saved points, OCR reading, last result and saved profile selection |
+| More | Code reference | Read-only engine source copies and copy action |
+| Separate activity | Individual step settings | Touch/hold duration, delay, repetitions, jitter, delete/cancel/save |
+
+The main navigation consolidates six original destinations into four groups. It reuses the existing fragment implementations; it does not remove or replace their data or behavior. Nested hub tabs provide access to all original destinations.
 
 ## Shared UI foundation
 
-- Semantic color resources live in `res/values/colors.xml` and `res/values-night/colors.xml`.
-- Common controls are themed centrally in `res/values/themes.xml`.
-- Shared surface shapes live in `res/drawable/`.
-- Layout resource names and existing view IDs are preserved so generated ViewBinding classes and existing controller code remain connected.
-- Keep typography scalable in `sp`; touch targets should remain at least 48dp where practical.
-- Avoid screen-specific hex colors. Use semantic tokens for brand, surface, text, success, warning, error and outline.
+- Semantic tokens in `res/values/colors.xml` and `res/values-night/colors.xml`.
+- Material DayNight theme and shared button/input/checkbox/radio/list styles.
+- Reusable surface, soft-surface and list-row drawables.
+- Existing view IDs and layout names remain stable for ViewBinding.
+- Text uses scalable `sp`; primary touch targets remain at least 48dp where practical.
+- Screenshot/OCR canvases remain dark for reliable image contrast in both themes.
 
-## Navigation approach
+## Extension rules
 
-The existing six feature destinations remain in their current order and continue using the existing fragment adapter. The navigation strip has moved to the bottom of the main shell, and the shell now supplies a compact brand header. This is a presentation placement change, not a feature consolidation. Do not remove Loadout, Values, Library or Code to imitate a four-tab concept unless a later product decision explicitly approves that information-architecture change.
-
-## Extension compatibility
-
-The current source includes Termux integration and a page agent, saved loadouts, grid profiles, click points, custom actions, functions, OCR and a tile library. Their current destinations and workflows must remain discoverable. The redesign should use grouped sections and secondary surfaces instead of adding speculative destinations. No new roadmap feature is introduced by this redesign plan.
+Future features should be placed in the nearest existing hub where appropriate. Add a new top-level destination only when the workflow cannot reasonably fit an existing area. Use secondary tabs or contextual surfaces rather than expanding the primary navigation bar indefinitely. New UI must use the same semantic tokens and shared styles.
 
 ## Regression boundaries
 
-Presentation-only changes must not alter:
-
-- Accessibility service registration, permissions or service lifecycle.
-- Screenshot capture, gesture dispatch or floating overlay window types/flags.
-- OCR thresholds, tile matching, grid geometry or board-reading logic.
-- BoardPlanner sort/merge rules and safety checks.
-- ActionStore, SettingsStore, LoadoutStore, GridStorage, ClickPointStorage, TileLibrary or RunLog formats.
-- Termux token/command protocol, page-agent protocol or file exchange.
-- Existing click/step IDs, fragment order, intent extras, or navigation contracts.
-
-Any required behavioral change must be separately explained and tested.
+Presentation changes must not alter accessibility service registration, permissions, screenshot capture, gesture dispatch, OCR algorithms/thresholds, tile matching, grid geometry, BoardPlanner rules, action execution, storage formats, loadout serialization, Termux command/token protocol, page-agent protocol, or floating overlay window flags and lifecycle. Preserve intent extras and existing binding IDs.

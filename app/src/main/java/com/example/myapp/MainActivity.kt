@@ -7,34 +7,40 @@ import androidx.viewpager2.adapter.FragmentStateAdapter
 import com.example.myapp.databinding.ActivityMainBinding
 import com.google.android.material.tabs.TabLayoutMediator
 
-/** The app's home: a row of tabs, each one a part of the app. */
+/** Main four-destination shell; existing features remain in their grouped secondary destinations. */
 class MainActivity : AppCompatActivity() {
-
     private lateinit var binding: ActivityMainBinding
 
-    private val titles = listOf("Run", "Steps", "Loadout", "Values", "Library", "Code")
+    private data class Destination(val title: String, val icon: Int)
+    private val destinations = listOf(
+        Destination("Run", R.drawable.ic_nav_run),
+        Destination("Builder", R.drawable.ic_nav_builder),
+        Destination("Assets", R.drawable.ic_nav_assets),
+        Destination("More", R.drawable.ic_nav_more)
+    )
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
-        // The redesigned home screen provides its own compact brand header.
         supportActionBar?.hide()
+        EdgeToEdge.apply(this, binding.root)
 
         binding.pager.adapter = object : FragmentStateAdapter(this) {
-            override fun getItemCount(): Int = titles.size
-
+            override fun getItemCount() = destinations.size
             override fun createFragment(position: Int): Fragment = when (position) {
                 0 -> RunFragment()
-                1 -> ClicksFragment()
-                2 -> LoadoutFragment()
-                3 -> LogicFragment()
-                4 -> LibraryFragment()
-                else -> CodeFragment()
+                1 -> BuilderHubFragment()
+                2 -> AssetsHubFragment()
+                else -> MoreHubFragment()
             }
         }
+        binding.pager.offscreenPageLimit = 1
         TabLayoutMediator(binding.tabs, binding.pager) { tab, position ->
-            tab.text = titles[position]
+            tab.text = destinations[position].title
+            tab.setIcon(destinations[position].icon)
+            tab.contentDescription = destinations[position].title
         }.attach()
+
     }
 }

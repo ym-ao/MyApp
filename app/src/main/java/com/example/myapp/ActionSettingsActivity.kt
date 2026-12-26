@@ -21,7 +21,7 @@ import com.example.myapp.storage.CustomActions
 /**
  * The settings of one step of the custom list, shown as a dialog (like an auto clicker's "Tap Settings"):
  * touch and hold time, delay after the step, repetitions and anti-detection. Opened by tapping a marker
- * in the click window, or from the Clicks tab. Every time is in milliseconds, from and to.
+ * in the click window, or from Builder > Steps. Every time is in milliseconds, from and to.
  */
 class ActionSettingsActivity : AppCompatActivity() {
 
@@ -57,7 +57,8 @@ class ActionSettingsActivity : AppCompatActivity() {
             return
         }
         action = found
-        setContentView(buildUi())
+        val content = buildUi()
+        setContentView(content)
     }
 
     private fun typeName(): String = when (action.type) {
@@ -223,10 +224,13 @@ class ActionSettingsActivity : AppCompatActivity() {
         buttons.addView(Button(this).apply {
             text = "Delete"
             setTextColor(getColor(R.color.error))
+            backgroundTintList = ColorStateList.valueOf(getColor(R.color.surface_variant))
             setOnClickListener { delete() }
         })
         buttons.addView(Button(this).apply {
             text = "Cancel"
+            setTextColor(getColor(R.color.text_primary))
+            backgroundTintList = ColorStateList.valueOf(getColor(R.color.surface_variant))
             setOnClickListener { finish() }
         })
         buttons.addView(Button(this).apply {

@@ -74,17 +74,15 @@ Text reading is slow, so it is avoided: (1) every tile picture already in the Ti
 
 Every tile the reader looks at is remembered as a small picture of its number. In **Tile Library** you give pictures a level and lock them. The reader first finds where the number really is inside the box (calibrated points are a few pixels off, differently in each box), cuts out an aligned picture, and compares it with your locked pictures. A clear match (similarity 0.91 or more, and no other level nearly as close) gives the level straight away, in any box, with no text reading, which also makes scans faster. Only if nothing matches is the number read as text, and the text reading also uses the located spot. Several pictures can share one level, because the background behind the number changes. Confident reads are saved as "not confirmed", unsure or unreadable ones as "needs a level" (with the reader's guess shown). Typical use: tap **Read Grid Numbers**, open Tile Library, fix the "needs a level" pictures, check the rest, and lock them (or **Lock all with a level** once checked). Pictures saved by the first version are re-aligned automatically.
 
-## App layout: tabs, loadouts, Code (built, needs on-device testing)
+## App layout: navigation, loadouts and Code (Trust Blue & Emerald redesign)
 
-The app is now one screen with tabs:
-- **Run**: service status, loadouts (choose, New, Rename, Delete), the floating panel, Start Loop, and the one-piece tests (Merge Chain, Sort Board, Hold Summon, Test Tap).
-- **Setup**: Set Up Grid, Set Click Point, Read Grid Numbers, View Last Result, and the list of saved grids and click points (use or delete).
-- **Loadout**: the settings of the active loadout (grid, click points, all times, loop options, sort and merge options, step order). Saves when you leave the tab.
-- **Clicks**: the custom clicks and drags of the active loadout.
-- **Library**: the Tile Library.
-- **Code**: read-only copies of the files that decide how sorting, merging and reading work (BoardPlanner, AutomationService, GridReader, TileVision, TileLibrary) with a **Copy** button.
+The redesigned main screen groups the original feature areas into four destinations:
+- **Run**: service status, loadouts (choose, New, Rename, Delete), floating panel, Start Loop, and one-piece tests (Merge Chain, Sort Board, Hold Summon, Test Tap).
+- **Builder**: nested **Steps**, **Loadouts**, and **Values & Functions** destinations. Steps contains custom clicks/drags and reusable actions; Loadouts contains grid/click-point assignments, timing, loop and sort/merge settings; Values & Functions contains named values, conditions, functions and Termux integration.
+- **Assets**: nested **Tile Library** and **Grid & Click Points** destinations. The setup area includes Set Up Grid, Set Click Point, Read Grid Numbers, View Last Result, and saved grid/click-point management.
+- **More**: **Code reference**, which shows read-only copies of the files that decide how sorting, merging and reading work (BoardPlanner, AutomationService, GridReader, TileVision, TileLibrary) with a **Copy** button.
 
-**Loadouts** are named sets of settings, step order and custom clicks. Your earlier setup is **Loadout 1**: it keeps using the same files, so nothing was copied or lost. **New** makes a copy of the current loadout. Grids, click points and the Tile Library are shared by all loadouts. The floating panel has a **Loadout** button that switches to the next loadout (not while something is running). The files shown in the Code tab are copies kept in `app/src/main/assets/code/`; they are refreshed whenever a build is prepared.
+**Loadouts** are named sets of settings, step order and custom clicks. Your earlier setup is **Loadout 1**: it keeps using the same files, so nothing was copied or lost. **New** makes a copy of the current loadout. Grids, click points and the Tile Library are shared by all loadouts. The floating panel has a **Loadout** button that switches to the next loadout (not while something is running). The files shown in the More > Code reference are copies kept in `app/src/main/assets/code/`; they are refreshed whenever a build is prepared.
 
 ## Times in milliseconds, with random ranges (built, needs on-device testing)
 
@@ -95,22 +93,22 @@ Every time in the app is in milliseconds (drag duration, pause after each move, 
 There are two floating windows, and each switches into the other:
 - **Run window**: Loadout (tap to switch to the next loadout), Start, Stop, **Clicks ▸** (opens the click window) and Hide.
 - **Click window** (auto-clicker style): a toolbar and a status bar. Toolbar: ▶ run the list, ● add a hold, ＋ add a tap, ↗ add a swipe, ƒ add a step (Sort, Merge, Summon, Wait), − remove the last step, ✓ save (everything is saved as you go), ⚙ open the app, ◉ show or hide the markers, ⇄ switch to the run window, ⟳ switch loadout, ✕ close. Tap the top arrow to collapse it. Status bar: ■ stop, ⏸ pause, loop and step counters, a timer, and the loadout name. Both windows can be dragged.
-- **Markers**: numbered circles on the real screen. Drag one onto a spot (a swipe has a and b). **Tap a marker** to open that step's settings (touch and hold time, delay after the step, repetitions, anti-detection offset, delete). Android may refuse to open the settings screen from a floating window; the app then says so, and the same settings are in the Clicks tab.
+- **Markers**: numbered circles on the real screen. Drag one onto a spot (a swipe has a and b). **Tap a marker** to open that step's settings (touch and hold time, delay after the step, repetitions, anti-detection offset, delete). Android may refuse to open the settings screen from a floating window; the app then says so, and the same settings are in Builder > Steps.
 - **Holds** can be any length (seconds, minutes, hours): the hold is chained from short pieces of one press.
-- The list (per loadout) can mix taps, swipes, holds, waits and the app's own **Sort, Merge and Summon** steps, in any order, each with its own repetitions and times (every time is a from/to range in milliseconds). It runs once or repeats as set in the Clicks tab, and it is also a step of the loop.
+- The list (per loadout) can mix taps, swipes, holds, waits and the app's own **Sort, Merge and Summon** steps, in any order, each with its own repetitions and times (every time is a from/to range in milliseconds). It runs once or repeats as set in Builder > Steps, and it is also a step of the loop.
 - The toolbar and markers hide while something runs (they would block touches and show up in screenshots); the small status bar stays. Keep windows off the grid.
 
 ## Running notification (built, needs on-device testing)
 
-While a job is running or a floating window is on, an ongoing notification shows "MyApp is running" (or "MyApp windows are on") with the current status and, during a job, a **Stop** button; tapping it opens the app. On Android 13 and newer the Run tab shows an **Allow notifications** button until the permission is granted. It is a normal ongoing notification, not a foreground service, so on newer Android versions it can be swiped away; it comes back with the next status update. It disappears when nothing is running.
+While a job is running or a floating window is on, an ongoing notification shows "MyApp is running" (or "MyApp windows are on") with the current status and, during a job, a **Stop** button; tapping it opens the app. On Android 13 and newer the Run destination shows an **Allow notifications** button until the permission is granted. It is a normal ongoing notification, not a foreground service, so on newer Android versions it can be swiped away; it comes back with the next status update. It disappears when nothing is running.
 
 ## Loop behaviour
 
-A problem inside a loop (a missed drag, a board that hasn't settled after a lag spike, a failed screenshot) does not end the run: the next loop starts with a fresh read. The run ends when you stop it, when the loop count is reached, after the set number of problems in a row (Loadout tab, default 5), or, if you tick it, when nothing was left to do for two loops. The reason it ended stays on the Run tab as "Last run ended ...".
+A problem inside a loop (a missed drag, a board that hasn't settled after a lag spike, a failed screenshot) does not end the run: the next loop starts with a fresh read. The run ends when you stop it, when the loop count is reached, after the set number of problems in a row (Builder > Loadouts, default 5), or, if you tick it, when nothing was left to do for two loops. The reason it ended stays on the Run destination as "Last run ended ...".
 
 ## Loop, step order, settings and floating panel (built, needs on-device testing)
 
-- **Loop Settings & Step Order** (main screen): pick the grid, the summon click point and an optional extra click point; set drag duration, pause after each move, longest summon hold, number of loops (0 = until stopped or nothing is left to do) and the pause between loops; tick and reorder the steps (Merge chain, Sort board, Summon, Extra click). Settings save when you leave the screen.
+- **Loop Settings & Step Order** (Builder > Loadouts): pick the grid, the summon click point and an optional extra click point; set drag duration, pause after each move, longest summon hold, number of loops (0 = until stopped or nothing is left to do) and the pause between loops; tick and reorder the steps (Merge chain, Sort board, Summon, Extra click). Settings save when you leave the Loadouts screen.
 - **The loop** runs the ticked steps in your order, over and over. It reads the board once, then keeps track of it in memory between merge and sort. With safety checks on, it compares the empty squares on screen with what it expects after every step and stops if they differ. After the summon step (or an extra click) the board is read again when needed. It ends when the loop count is reached, you stop it, nothing was left to do for two loops in a row, or the grid never fills up.
 - **Floating panel**: Start / Stop / Hide bar over the game (an accessibility overlay, no extra permission). Drag it by its top label. It keeps the screen on while showing. Keep it off the grid so it doesn't appear in screenshots.
 - Volume Down still stops any running job.
@@ -135,11 +133,7 @@ Both read the board first, plan the drags, then perform them. Only tiles read co
 
 ## Updating the project on your phone
 
-Unzipping over the project adds and replaces files but never deletes files that were removed. When an update removes files (the tab update removed four old screens), clear the source folder first, then unzip, then ship:
-
-    cd ~/storage/downloads && rm -rf ~/MyApp/app/src && unzip -o MyApp.zip -d ~ && ~/ship.sh "what changed"
-
-Nothing you need lives in `app/src` (grids, click points, loadouts and the library are stored on the phone by the app), and git records the deletions.
+For this redesign update, extract the ZIP over the existing project root so the new and changed files are added in place. **Do not delete `app/src`**: this redesign preserves the original source files, layouts, view IDs and automation workflows. Back up your working tree first, then extract and run your normal build/ship workflow. App data (grids, click points, loadouts and the tile library) remains in the installed app's private storage and is not part of this source ZIP.
 
 ## UI redesign documentation
 

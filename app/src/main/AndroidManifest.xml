@@ -24,7 +24,8 @@
 
         <activity
             android:name=".MainActivity"
-            android:exported="true">
+            android:exported="true"
+            android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -34,7 +35,8 @@
         <activity
             android:name=".CalibrationActivity"
             android:exported="false"
-            android:label="Set Up Grid" />
+            android:label="Set Up Grid"
+            android:windowSoftInputMode="adjustResize" />
 
         <activity
             android:name=".ActionSettingsActivity"
@@ -47,7 +49,8 @@
         <activity
             android:name=".ClickPointActivity"
             android:exported="false"
-            android:label="Set Click Point" />
+            android:label="Set Click Point"
+            android:windowSoftInputMode="adjustResize" />
 
         <activity
             android:name=".ReadResultActivity"

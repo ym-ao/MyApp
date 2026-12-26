@@ -29,6 +29,8 @@ class CalibrationActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         binding = ActivityCalibrationBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        supportActionBar?.hide()
+        EdgeToEdge.apply(this, binding.root)
 
         binding.overlay.imageView = binding.screenshotImage
         binding.regionName.setText("main_board")

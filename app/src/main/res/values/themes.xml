@@ -10,7 +10,9 @@
         <item name="colorBackground">@color/app_background</item>
         <item name="android:colorAccent">@color/brand_accent</item>
         <item name="android:windowBackground">@color/app_background</item>
-        <item name="android:statusBarColor">@color/brand_primary_dark</item>
+        <item name="android:statusBarColor">@color/app_background</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
         <item name="android:navigationBarColor">@color/app_background</item>
         <item name="android:windowActionModeOverlay">true</item>
         <item name="android:fontFamily">sans</item>
@@ -18,7 +20,7 @@
         <item name="android:textColorSecondary">@color/text_secondary</item>
         <item name="android:colorControlNormal">@color/text_secondary</item>
         <item name="android:colorControlActivated">@color/brand_primary</item>
-        <item name="android:colorControlHighlight">#220D4C9B</item>
+        <item name="android:colorControlHighlight">@color/ripple_primary</item>
         <item name="materialButtonStyle">@style/Widget.MyApp.Button</item>
         <item name="textInputStyle">@style/Widget.MyApp.TextInputLayout</item>
         <item name="android:editTextStyle">@style/Widget.MyApp.EditText</item>

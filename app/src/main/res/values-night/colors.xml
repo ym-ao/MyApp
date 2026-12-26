@@ -17,4 +17,5 @@
     <color name="warning">#E8B65C</color>
     <color name="error">#FF7181</color>
     <color name="canvas_dark">#07111E</color>
+    <color name="ripple_primary">#334C91E3</color>
 </resources>

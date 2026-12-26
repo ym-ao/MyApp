@@ -19,7 +19,7 @@ import com.example.myapp.storage.CustomActions
 import com.example.myapp.storage.SettingsStore
 
 /**
- * The Clicks tab: the custom list of the active loadout (taps, swipes, holds, waits and the app's own
+ * The Builder > Steps destination: the custom list of the active loadout (taps, swipes, holds, waits and the app's own
  * sort, merge and summon steps): see it, open a step's settings, reorder, delete, add steps, run it.
  */
 class ClicksFragment : Fragment() {
@@ -243,9 +243,10 @@ class ClicksFragment : Fragment() {
             val dp = resources.displayMetrics.density
             val box = LinearLayout(context).apply {
                 orientation = LinearLayout.VERTICAL
-                minimumHeight = (60 * dp).toInt()
+                minimumHeight = (68 * dp).toInt()
                 gravity = android.view.Gravity.CENTER_VERTICAL
-                setPadding((12 * dp).toInt(), (10 * dp).toInt(), (12 * dp).toInt(), (10 * dp).toInt())
+                setPadding((14 * dp).toInt(), (10 * dp).toInt(), (14 * dp).toInt(), (10 * dp).toInt())
+                setBackgroundResource(R.drawable.bg_list_row)
             }
             box.addView(TextView(context).apply {
                 text = title(position, a)

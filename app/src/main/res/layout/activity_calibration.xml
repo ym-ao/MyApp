@@ -1,54 +1,75 @@
 <?xml version='1.0' encoding='utf-8'?>
-<ScrollView xmlns:ns0="http://schemas.android.com/apk/res/android" ns0:layout_width="match_parent" ns0:layout_height="match_parent" ns0:background="@color/app_background" ns0:fillViewport="true">
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@color/app_background" android:fillViewport="true">
 
-<LinearLayout ns0:layout_width="match_parent" ns0:layout_height="wrap_content" ns0:orientation="vertical" ns0:padding="16dp">
+<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="16dp">
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Grid calibration"
+            android:textColor="@color/text_primary"
+            android:textSize="21sp"
+            android:textStyle="bold"
+            android:paddingStart="2dp"
+            android:paddingEnd="2dp"
+            android:paddingTop="2dp"
+            android:paddingBottom="4dp" />
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Mark board cells manually or generate a regular grid from two corner points."
+            android:textColor="@color/text_secondary"
+            android:textSize="12sp"
+            android:paddingStart="2dp"
+            android:paddingEnd="2dp"
+            android:paddingBottom="12dp" />
 
-    <EditText ns0:id="@+id/profileName" ns0:layout_width="match_parent" ns0:layout_height="wrap_content" ns0:hint="Grid profile name (e.g. sushi_board)" ns0:padding="12dp" ns0:inputType="text" ns0:layout_marginTop="3dp" ns0:layout_marginBottom="5dp" />
 
-    <EditText ns0:id="@+id/regionName" ns0:layout_width="match_parent" ns0:layout_height="wrap_content" ns0:hint="Current region name (e.g. main_board, overflow)" ns0:padding="12dp" ns0:inputType="text" ns0:layout_marginTop="3dp" ns0:layout_marginBottom="5dp" />
+    <EditText android:id="@+id/profileName" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Grid profile name (e.g. sushi_board)" android:padding="12dp" android:inputType="text" android:layout_marginTop="3dp" android:layout_marginBottom="5dp" />
 
-    <FrameLayout ns0:layout_width="match_parent" ns0:layout_height="400dp" ns0:background="@drawable/bg_surface_card" ns0:padding="2dp" ns0:layout_marginTop="8dp" ns0:layout_marginBottom="8dp">
+    <EditText android:id="@+id/regionName" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Current region name (e.g. main_board, overflow)" android:padding="12dp" android:inputType="text" android:layout_marginTop="3dp" android:layout_marginBottom="5dp" />
 
-        <ImageView ns0:id="@+id/screenshotImage" ns0:layout_width="match_parent" ns0:layout_height="match_parent" ns0:scaleType="fitCenter" ns0:background="@color/canvas_dark" />
+    <FrameLayout android:layout_width="match_parent" android:layout_height="400dp" android:background="@drawable/bg_surface_card" android:padding="2dp" android:layout_marginTop="8dp" android:layout_marginBottom="8dp">
 
-        <com.example.myapp.ui.GridOverlayView ns0:id="@+id/overlay" ns0:layout_width="match_parent" ns0:layout_height="match_parent" />
+        <ImageView android:id="@+id/screenshotImage" android:contentDescription="Captured board screenshot for grid calibration" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" android:background="@color/canvas_dark" />
+
+        <com.example.myapp.ui.GridOverlayView android:id="@+id/overlay" android:layout_width="match_parent" android:layout_height="match_parent" />
 
     </FrameLayout>
 
-    <TextView ns0:id="@+id/statusText" ns0:layout_width="match_parent" ns0:layout_height="wrap_content" ns0:padding="12dp" ns0:gravity="center" ns0:text="Boxes in this region: 0" ns0:background="@drawable/bg_surface_soft" ns0:layout_marginTop="6dp" ns0:layout_marginBottom="6dp" ns0:textColor="@color/text_primary" />
+    <TextView android:id="@+id/statusText" android:layout_width="match_parent" android:layout_height="wrap_content" android:padding="12dp" android:gravity="center" android:text="Boxes in this region: 0" android:background="@drawable/bg_surface_soft" android:layout_marginTop="6dp" android:layout_marginBottom="6dp" android:textColor="@color/text_primary" />
 
-    <Button ns0:id="@+id/btnPickImage" ns0:layout_width="match_parent" ns0:layout_height="wrap_content" ns0:text="Load Screenshot" ns0:layout_marginTop="5dp" ns0:layout_marginBottom="5dp" />
+    <Button android:id="@+id/btnPickImage" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Load Screenshot" android:layout_marginTop="5dp" android:layout_marginBottom="5dp" />
 
-    <RadioGroup ns0:id="@+id/modeGroup" ns0:layout_width="match_parent" ns0:layout_height="wrap_content" ns0:orientation="horizontal" ns0:gravity="center" ns0:padding="8dp">
+    <RadioGroup android:id="@+id/modeGroup" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center" android:padding="8dp">
 
-        <RadioButton ns0:id="@+id/radioManual" ns0:layout_width="0dp" ns0:layout_height="wrap_content" ns0:layout_weight="1" ns0:checked="true" ns0:text="Manual Tap" />
+        <RadioButton android:id="@+id/radioManual" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:checked="true" android:text="Manual Tap" />
 
-        <RadioButton ns0:id="@+id/radioFast" ns0:layout_width="0dp" ns0:layout_height="wrap_content" ns0:layout_weight="1" ns0:text="Fast Grid" />
+        <RadioButton android:id="@+id/radioFast" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Fast Grid" />
     </RadioGroup>
 
-    <LinearLayout ns0:id="@+id/fastGridControls" ns0:layout_width="match_parent" ns0:layout_height="wrap_content" ns0:orientation="horizontal" ns0:padding="8dp" ns0:visibility="gone">
+    <LinearLayout android:id="@+id/fastGridControls" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:padding="8dp" android:visibility="gone">
 
-        <EditText ns0:id="@+id/rowsInput" ns0:layout_width="0dp" ns0:layout_height="wrap_content" ns0:layout_weight="1" ns0:hint="Rows" ns0:inputType="number" ns0:layout_marginTop="3dp" ns0:layout_marginBottom="5dp" />
+        <EditText android:id="@+id/rowsInput" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:hint="Rows" android:inputType="number" android:layout_marginTop="3dp" android:layout_marginBottom="5dp" />
 
-        <EditText ns0:id="@+id/colsInput" ns0:layout_width="0dp" ns0:layout_height="wrap_content" ns0:layout_weight="1" ns0:hint="Columns" ns0:inputType="number" ns0:layout_marginTop="3dp" ns0:layout_marginBottom="5dp" />
+        <EditText android:id="@+id/colsInput" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:hint="Columns" android:inputType="number" android:layout_marginTop="3dp" android:layout_marginBottom="5dp" />
 
-        <Button ns0:id="@+id/btnGenerateGrid" ns0:layout_width="0dp" ns0:layout_height="wrap_content" ns0:layout_weight="1.4" ns0:text="Generate" ns0:layout_marginTop="5dp" ns0:layout_marginBottom="5dp" />
+        <Button android:id="@+id/btnGenerateGrid" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1.4" android:text="Generate" android:layout_marginTop="5dp" android:layout_marginBottom="5dp" />
     </LinearLayout>
 
-    <TextView ns0:layout_width="match_parent" ns0:layout_height="wrap_content" ns0:padding="8dp" ns0:textSize="12sp" ns0:text="Fast Grid: tap the center of the TOP-LEFT box, then the CENTER of the BOTTOM-RIGHT box, then enter rows/columns and tap Generate." />
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:padding="8dp" android:textSize="12sp" android:text="Fast Grid: tap the center of the TOP-LEFT box, then the CENTER of the BOTTOM-RIGHT box, then enter rows/columns and tap Generate." />
 
-    <LinearLayout ns0:layout_width="match_parent" ns0:layout_height="wrap_content" ns0:orientation="horizontal" ns0:padding="8dp">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:padding="8dp">
 
-        <Button ns0:id="@+id/btnUndo" ns0:layout_width="0dp" ns0:layout_height="wrap_content" ns0:layout_weight="1" ns0:text="Undo Box" ns0:layout_marginTop="5dp" ns0:layout_marginBottom="5dp" />
+        <Button android:id="@+id/btnUndo" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Undo Box" android:layout_marginTop="5dp" android:layout_marginBottom="5dp" />
 
-        <Button ns0:id="@+id/btnClear" ns0:layout_width="0dp" ns0:layout_height="wrap_content" ns0:layout_weight="1" ns0:text="Clear Region" ns0:layout_marginTop="5dp" ns0:layout_marginBottom="5dp" />
+        <Button android:id="@+id/btnClear" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Clear Region" android:layout_marginTop="5dp" android:layout_marginBottom="5dp" />
     </LinearLayout>
 
-    <Button ns0:id="@+id/btnAddRegion" ns0:layout_width="match_parent" ns0:layout_height="wrap_content" ns0:padding="8dp" ns0:text="Add Region + Start Next" ns0:layout_marginTop="5dp" ns0:layout_marginBottom="5dp" />
+    <Button android:id="@+id/btnAddRegion" android:layout_width="match_parent" android:layout_height="wrap_content" android:padding="8dp" android:text="Add Region + Start Next" android:layout_marginTop="5dp" android:layout_marginBottom="5dp" />
 
-    <TextView ns0:id="@+id/regionsSummary" ns0:layout_width="match_parent" ns0:layout_height="wrap_content" ns0:padding="12dp" ns0:textSize="12sp" ns0:text="Saved regions: (none yet)" ns0:background="@drawable/bg_surface_soft" ns0:layout_marginTop="6dp" ns0:layout_marginBottom="6dp" ns0:textColor="@color/text_primary" />
+    <TextView android:id="@+id/regionsSummary" android:layout_width="match_parent" android:layout_height="wrap_content" android:padding="12dp" android:textSize="12sp" android:text="Saved regions: (none yet)" android:background="@drawable/bg_surface_soft" android:layout_marginTop="6dp" android:layout_marginBottom="6dp" android:textColor="@color/text_primary" />
 
-    <Button ns0:id="@+id/btnSave" ns0:layout_width="match_parent" ns0:layout_height="wrap_content" ns0:padding="8dp" ns0:backgroundTint="@color/brand_accent" ns0:text="Save Grid Profile" ns0:layout_marginTop="5dp" ns0:layout_marginBottom="5dp" />
+    <Button android:id="@+id/btnSave" android:layout_width="match_parent" android:layout_height="wrap_content" android:padding="8dp" android:backgroundTint="@color/brand_accent" android:textColor="@color/on_accent" android:text="Save Grid Profile" android:layout_marginTop="5dp" android:layout_marginBottom="5dp" />
 
 </LinearLayout>
 </ScrollView>

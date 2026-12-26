@@ -142,29 +142,47 @@ class LibraryFragment : Fragment() {
             val row = LinearLayout(context).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
-                setPadding((8 * dp).toInt(), (6 * dp).toInt(), (8 * dp).toInt(), (6 * dp).toInt())
+                minimumHeight = (76 * dp).toInt()
+                setPadding((10 * dp).toInt(), (8 * dp).toInt(), (10 * dp).toInt(), (8 * dp).toInt())
+                setBackgroundResource(R.drawable.bg_list_row)
             }
             val image = ImageView(context).apply {
                 setImageBitmap(scaled(entry.thumb, 3))
                 setBackgroundResource(R.drawable.bg_surface_soft)
                 setPadding((4 * dp).toInt(), (4 * dp).toInt(), (4 * dp).toInt(), (4 * dp).toInt())
                 contentDescription = "Saved tile image"
+                scaleType = ImageView.ScaleType.FIT_CENTER
             }
-            row.addView(image, LinearLayout.LayoutParams((108 * dp / 2).toInt(), (90 * dp / 2).toInt()))
+            row.addView(image, LinearLayout.LayoutParams((58 * dp).toInt(), (58 * dp).toInt()))
 
-            val text = TextView(context).apply {
-                textSize = 15f
-                setTextColor(requireContext().getColor(R.color.text_primary))
+            val textColumn = LinearLayout(context).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER_VERTICAL
                 setPadding((12 * dp).toInt(), 0, 0, 0)
-                text = when {
-                    entry.value == null && entry.hint != null ->
-                        "Needs a level (reader guessed ${entry.hint})"
-                    entry.value == null -> "Needs a level"
-                    entry.locked -> "Level ${entry.value}   (locked)"
-                    else -> "Level ${entry.value}   (not confirmed yet)"
-                }
             }
-            row.addView(text)
+            val title = when {
+                entry.value == null -> "Needs a level"
+                else -> "Level ${entry.value}"
+            }
+            textColumn.addView(TextView(context).apply {
+                text = title
+                textSize = 15f
+                setTypeface(typeface, android.graphics.Typeface.BOLD)
+                setTextColor(requireContext().getColor(R.color.text_primary))
+            })
+            val detail = when {
+                entry.value == null && entry.hint != null -> "Reader guessed ${entry.hint} · tap to confirm"
+                entry.value == null -> "Unassigned · tap to set a level"
+                entry.locked -> "Locked reference · trusted by the reader"
+                else -> "Not confirmed · tap to review"
+            }
+            textColumn.addView(TextView(context).apply {
+                text = detail
+                textSize = 12f
+                setTextColor(requireContext().getColor(R.color.text_secondary))
+                setPadding(0, (3 * dp).toInt(), 0, 0)
+            })
+            row.addView(textColumn, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
             return row
         }
     }
