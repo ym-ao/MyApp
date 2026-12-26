@@ -7,7 +7,7 @@
         <item name="colorOnSecondary">@color/on_accent</item>
         <item name="colorSurface">@color/surface</item>
         <item name="colorOnSurface">@color/text_primary</item>
-        <item name="android:colorBackground">@color/app_background</item>
+        <item name="colorBackground">@color/app_background</item>
         <item name="android:windowBackground">@color/app_background</item>
         <item name="android:statusBarColor">@color/app_background</item>
         <item name="android:navigationBarColor">@color/app_background</item>
