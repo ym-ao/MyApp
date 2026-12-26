@@ -51,6 +51,10 @@
         <item name="cornerRadius">14dp</item>
         <item name="android:insetTop">0dp</item>
         <item name="android:insetBottom">0dp</item>
+        <item name="android:layout_marginStart">4dp</item>
+        <item name="android:layout_marginEnd">4dp</item>
+        <item name="android:layout_marginTop">3dp</item>
+        <item name="android:layout_marginBottom">3dp</item>
         <item name="android:textColor">@color/on_primary</item>
         <item name="backgroundTint">@color/brand_primary</item>
         <item name="rippleColor">#332FA67A</item>

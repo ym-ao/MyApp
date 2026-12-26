@@ -91,3 +91,14 @@ The **source-level redesign is complete** across the existing app screens, navig
 2. Install the APK and check all four main destinations and every nested destination.
 3. Verify light/dark mode, font scaling, small displays, landscape calibration, dialogs and floating overlays.
 4. Re-run automation, OCR, Termux and storage workflows to confirm no regressions.
+
+
+## Screenshot-driven UI polish (2026-12-27)
+
+Reviewed the installed-app screenshots for Run, Builder, Assets and More. The Trust Blue / Emerald visual direction and four-destination navigation are consistent. Applied a focused spacing/viewport polish without changing view IDs or application behavior:
+
+- Added consistent 4dp horizontal and 3dp vertical margins through the shared Material button style so adjacent actions no longer visually collide.
+- Increased the Run dashboard's trailing scroll space and disabled clipping of scroll padding so the final card/actions can clear the bottom edge comfortably.
+- Preserved the existing four navigation destinations, fragment hierarchy, action IDs, list behavior, and source-reference content.
+
+Screenshot-only limitations: the supplied captures do not establish light-theme appearance, alternate device widths, or every screen's interaction behavior. Those still require device acceptance.
