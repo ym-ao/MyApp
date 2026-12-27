@@ -102,3 +102,14 @@ Reviewed the installed-app screenshots for Run, Builder, Assets and More. The Tr
 - Preserved the existing four navigation destinations, fragment hierarchy, action IDs, list behavior, and source-reference content.
 
 Screenshot-only limitations: the supplied captures do not establish light-theme appearance, alternate device widths, or every screen's interaction behavior. Those still require device acceptance.
+
+
+## Floating Functions & Values menu redesign (2026-12-27)
+
+Replaced the system `AlertDialog.setItems()` text-only list in `Logic.kt` with a custom Trust Blue / Emerald floating panel:
+
+- Added grouped sections for Functions, Conditions & Loops, and Values & Tools.
+- Added concise action descriptions, visual icon tiles, separators, a dedicated close control, and a persistent end-of-list hint.
+- Made the action list scrollable with a display-height-aware maximum so the panel remains usable on shorter screens.
+- Kept the original 13 action indices and moved their existing handlers into `runLogicMenuAction()` unchanged; selection still invokes the same forms, box picker, ActionStore operations, and Termux integrations.
+- Device validation is still required for overlay sizing, scrolling, touch targets, and every action workflow. A full Android Gradle build was not available in this environment.

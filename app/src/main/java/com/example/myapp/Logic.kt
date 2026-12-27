@@ -222,11 +222,156 @@ private fun AutomationService.addStep(type: ActionType, target: String, r: Rect 
 }
 
 fun AutomationService.logicMenu() {
-    val items = arrayOf("Save current steps as function", "Add: call function", "Add: if value / else", "Add: read value from box", "Values: view / set", "Add: copy box text to clipboard + Termux", "Add: set / add to a value", "Add: repeat function until text shows",
-        "Add block: group (repeat)", "Add block: if value / else", "Add: run Termux script", "Add: wait for value", "New steps go at end of list")
     val names = functionNames().joinToString().ifEmpty { "none yet" }
-    show(AlertDialog.Builder(themed()).setTitle("Functions & values").setItems(items) { _, which ->
-        when (which) {
+    val context = themed()
+    val blue = Color.rgb(77, 149, 230)
+    val green = Color.rgb(47, 166, 122)
+    val panelColor = Color.rgb(15, 28, 45)
+    val surface = Color.rgb(27, 45, 70)
+    val strokeColor = Color.rgb(55, 76, 103)
+    val primaryText = Color.rgb(239, 245, 252)
+    val secondaryText = Color.rgb(171, 190, 211)
+    fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
+    fun shape(color: Int, radius: Int, border: Int = 0) = android.graphics.drawable.GradientDrawable().apply {
+        setColor(color)
+        cornerRadius = dp(radius).toFloat()
+        if (border != 0) setStroke(dp(1), border)
+    }
+    fun label(text: String, size: Float, color: Int, bold: Boolean = false) =
+        TextView(context).apply {
+            this.text = text
+            textSize = size
+            setTextColor(color)
+            if (bold) setTypeface(typeface, android.graphics.Typeface.BOLD)
+            gravity = Gravity.CENTER_VERTICAL
+        }
+
+    val root = LinearLayout(context).apply {
+        orientation = LinearLayout.VERTICAL
+        setPadding(dp(18), dp(16), dp(18), dp(14))
+        background = shape(panelColor, 26, strokeColor)
+    }
+    val dialog = AlertDialog.Builder(context).setView(root).create()
+    val header = LinearLayout(context).apply {
+        orientation = LinearLayout.HORIZONTAL
+        gravity = Gravity.CENTER_VERTICAL
+    }
+    val heading = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+    heading.addView(label("Functions & values", 22f, primaryText, true))
+    heading.addView(label("Build reusable logic and manage automation data", 12f, secondaryText))
+    header.addView(heading, LinearLayout.LayoutParams(0, -2, 1f))
+    val close = TextView(context).apply {
+        text = "✕"
+        textSize = 18f
+        setTextColor(primaryText)
+        gravity = Gravity.CENTER
+        background = shape(surface, 18, strokeColor)
+        setPadding(dp(12), dp(8), dp(12), dp(8))
+        contentDescription = "Close functions and values menu"
+        setOnClickListener { dialog.dismiss() }
+    }
+    header.addView(close)
+    root.addView(header)
+    val scroll = ScrollView(context).apply {
+        isFillViewport = false
+        clipToPadding = false
+        setPadding(0, dp(14), 0, dp(4))
+        overScrollMode = View.OVER_SCROLL_IF_CONTENT_SCROLLS
+    }
+    val content = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+    scroll.addView(content)
+    root.addView(scroll, LinearLayout.LayoutParams(-1, minOf(dp(520), (resources.displayMetrics.heightPixels * 0.62f).toInt())))
+
+    data class MenuAction(val index: Int, val icon: String, val title: String, val detail: String)
+    fun section(title: String, accent: Int, actions: List<MenuAction>) {
+        val card = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            background = shape(surface, 18, strokeColor)
+            setPadding(dp(13), dp(10), dp(13), dp(8))
+        }
+        val sectionTitle = label(title.uppercase(), 11f, accent, true).apply {
+            letterSpacing = 0.10f
+            setPadding(dp(2), dp(2), 0, dp(8))
+        }
+        card.addView(sectionTitle)
+        actions.forEachIndexed { position, action ->
+            val row = LinearLayout(context).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                minimumHeight = dp(62)
+                isClickable = true
+                isFocusable = true
+                background = android.util.TypedValue().let {
+                    val out = android.util.TypedValue()
+                    context.theme.resolveAttribute(android.R.attr.selectableItemBackground, out, true)
+                    if (out.resourceId != 0) context.getDrawable(out.resourceId) else null
+                }
+                setPadding(dp(2), dp(5), dp(2), dp(5))
+                setOnClickListener {
+                    dialog.dismiss()
+                    runLogicMenuAction(action.index, names)
+                }
+            }
+            val icon = label(action.icon, 17f, accent, true).apply {
+                gravity = Gravity.CENTER
+                background = shape(Color.rgb(35, 60, 88), 12)
+            }
+            row.addView(icon, LinearLayout.LayoutParams(dp(42), dp(42)))
+            val texts = LinearLayout(context).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding(dp(12), 0, dp(4), 0)
+                addView(label(action.title, 14f, primaryText, true))
+                addView(label(action.detail, 11f, secondaryText))
+            }
+            row.addView(texts, LinearLayout.LayoutParams(0, -2, 1f))
+            row.addView(label("›", 25f, secondaryText))
+            card.addView(row)
+            if (position != actions.lastIndex) {
+                val divider = View(context).apply { setBackgroundColor(Color.rgb(48, 66, 89)) }
+                card.addView(divider, LinearLayout.LayoutParams(-1, dp(1)))
+            }
+        }
+        val params = LinearLayout.LayoutParams(-1, -2)
+        params.bottomMargin = dp(10)
+        content.addView(card, params)
+    }
+
+    section("Functions", blue, listOf(
+        MenuAction(0, "ƒ", "Save current steps", "Save this sequence as a reusable function"),
+        MenuAction(1, "↗", "Call function", "Insert a call to an existing function")
+    ))
+    section("Conditions & loops", green, listOf(
+        MenuAction(2, "IF", "If value / else", "Choose a function based on a value"),
+        MenuAction(7, "↻", "Repeat until text appears", "Repeat a function until a screen match"),
+        MenuAction(8, "▤", "Group (repeat)", "Create a block that runs multiple times"),
+        MenuAction(9, "◇", "If / else block", "Add a conditional block to the sequence"),
+        MenuAction(11, "◷", "Wait for value", "Pause until a value reaches the target")
+    ))
+    section("Values & tools", blue, listOf(
+        MenuAction(3, "⌖", "Read value from box", "Capture text from a selected screen area"),
+        MenuAction(4, "≡", "View / set values", "Inspect or update stored values"),
+        MenuAction(6, "+", "Set / add to a value", "Assign text or change a numeric value"),
+        MenuAction(5, "▣", "Copy box text + Termux", "Copy recognized text and send it to Termux"),
+        MenuAction(10, ">_", "Run Termux script", "Execute a shell command through Termux")
+    ))
+
+    val footer = label("New steps are added to the end of the list.", 11f, secondaryText).apply {
+        gravity = Gravity.CENTER
+        setPadding(0, dp(5), 0, 0)
+    }
+    root.addView(footer)
+    dialog.window?.setType(WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY)
+    dialog.show()
+    dialog.window?.apply {
+        setBackgroundDrawable(android.graphics.drawable.ColorDrawable(Color.TRANSPARENT))
+        setLayout((resources.displayMetrics.widthPixels * 0.90f).toInt(), WindowManager.LayoutParams.WRAP_CONTENT)
+        setDimAmount(0.38f)
+        addFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
+    }
+}
+
+private fun AutomationService.runLogicMenuAction(which: Int, names: String) {
+    when (which) {
             0 -> form("New function (same name replaces)", "Name") { (name) ->
                 val data = ActionStore.load(this)
                 if (!name.matches(Regex("[\\w ]+")) || data.actions.isEmpty()) toast("Needs a plain name and at least one step")
@@ -276,6 +421,5 @@ fun AutomationService.logicMenu() {
             4 -> form("Values: " + values().all.entries.joinToString { "${it.key}=${it.value}" }, "Value name", "New value") { (name, v) ->
                 if (name.isNotEmpty()) values().edit().putString(name, v).apply()
             }
-        }
-    })
+    }
 }
