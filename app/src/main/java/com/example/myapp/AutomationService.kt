@@ -1568,7 +1568,6 @@ class AutomationService : AccessibilityService() {
                 return
             }
         }
-        val n = data.actions.size
         val cx = w / 2   // every new marker starts in the middle, ready to drag
         val cy = h / 2
         val action = when (type) {
@@ -1578,19 +1577,19 @@ class AutomationService : AccessibilityService() {
             ActionType.WAIT -> CustomAction(type, 0, 0, 0, 0, 1000L, 1000L, 0L, 0L)
             else -> CustomAction(type, 0, 0, 0, 0, 0L, 0L, 500L, 500L)
         }
-        ActionStore.insert(this, data, listOf(action))
+        val insertedAt = ActionStore.insert(this, data, listOf(action))
         ActionStore.save(this, data)
         if (type.usesScreen()) showMarkers()
         toast(
             when (type) {
-                ActionType.CLICK -> "Tap ${n + 1} added: drag its marker onto the spot, tap it for settings"
-                ActionType.HOLD -> "Hold ${n + 1} added (1000 ms): drag its marker onto the spot, tap it to set the time"
-                ActionType.DRAG -> "Swipe ${n + 1} added: put marker a at the start and b at the end"
-                ActionType.WAIT -> "Wait added as step ${n + 1} (1000 ms): change it in Builder > Steps"
-                ActionType.SORT -> "Sort added as step ${n + 1}"
-                ActionType.MERGE -> "Merge added as step ${n + 1}"
-                ActionType.SUMMON -> "Summon added as step ${n + 1}"
-                else -> "Step ${n + 1} added"
+                ActionType.CLICK -> "Tap ${insertedAt + 1} added: drag its marker onto the spot, tap it for settings"
+                ActionType.HOLD -> "Hold ${insertedAt + 1} added (1000 ms): drag its marker onto the spot, tap it to set the time"
+                ActionType.DRAG -> "Swipe ${insertedAt + 1} added: put marker a at the start and b at the end"
+                ActionType.WAIT -> "Wait added as step ${insertedAt + 1} (1000 ms): change it in Builder > Steps"
+                ActionType.SORT -> "Sort added as step ${insertedAt + 1}"
+                ActionType.MERGE -> "Merge added as step ${insertedAt + 1}"
+                ActionType.SUMMON -> "Summon added as step ${insertedAt + 1}"
+                else -> "Step ${insertedAt + 1} added"
             }
         )
     }

@@ -101,9 +101,17 @@ class ClicksFragment : Fragment() {
     }
 
     private fun saveRepeat() {
-        val n = binding.repeatInput.text.toString().toIntOrNull()?.coerceIn(1, 1_000_000) ?: data.repeat
-        data.repeat = n
-        ActionStore.save(requireContext(), data)
+        // The accessibility service can add/move/remove steps while this Fragment is paused
+        // (for example, when the user switches to a game to place a click marker). Never write
+        // the Fragment's old in-memory action list back to disk just to persist the repeat count:
+        // that would erase steps created by the floating click window.
+        val context = context ?: return
+        val latest = ActionStore.load(context)
+        val n = binding.repeatInput.text.toString().toIntOrNull()
+            ?.coerceIn(1, 1_000_000) ?: latest.repeat
+        latest.repeat = n
+        ActionStore.save(context, latest)
+        data = latest
     }
 
     private fun refresh() {

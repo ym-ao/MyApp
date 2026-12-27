@@ -113,3 +113,22 @@ Replaced the system `AlertDialog.setItems()` text-only list in `Logic.kt` with a
 - Made the action list scrollable with a display-height-aware maximum so the panel remains usable on shorter screens.
 - Kept the original 13 action indices and moved their existing handlers into `runLogicMenuAction()` unchanged; selection still invokes the same forms, box picker, ActionStore operations, and Termux integrations.
 - Device validation is still required for overlay sizing, scrolling, touch targets, and every action workflow. A full Android Gradle build was not available in this environment.
+
+
+## Click-step persistence and stale-marker fix (2026-12-28)
+
+Investigated the reported sequence-empty / "That step no longer exists" failure in the uploaded Functions & Values redesign ZIP. Confirmed a lifecycle data-loss bug:
+
+- `ClicksFragment.onPause()` called `saveRepeat()`.
+- The old `saveRepeat()` persisted the Fragment's entire in-memory `CustomActions` snapshot, not just the repeat count.
+- The accessibility service adds click/hold/swipe steps while the app is backgrounded. When the Builder Fragment paused, its stale snapshot could overwrite the service's newly saved steps with the earlier empty list.
+- This explains both symptoms: the floating window reports that a click was added, but opening its marker then cannot find the indexed step, and Builder's automation sequence remains empty.
+
+Fixes:
+- `saveRepeat()` now reloads the latest active-loadout actions from `ActionStore`, changes only the repeat count, and saves that fresh snapshot. It no longer writes stale step data during `onPause()`.
+- Floating-window add confirmations now use the actual insertion index returned by `ActionStore.insert()`, so messages remain correct when the insertion cursor is set inside the list.
+
+Audit:
+- Reviewed the other `ActionStore.save()` call sites in the uploaded Kotlin sources. Service-side click/marker writes load the current list before modifying it; the settings editor loads its selected step on entry; no second matching background-pause whole-list overwrite was found in the reviewed call sites.
+- ZIP integrity and duplicate-entry checks passed. Source-level regression assertions passed.
+- Full Gradle compilation/device execution could not be run here because the archive has no Gradle wrapper and Gradle is not installed in this environment. Build and on-device verification remain required.
