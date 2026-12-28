@@ -25,6 +25,7 @@ import android.view.WindowManager
 import android.view.Display
 import android.view.accessibility.AccessibilityEvent
 import android.widget.LinearLayout
+import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.core.app.NotificationCompat
@@ -1612,6 +1613,7 @@ class AutomationService : AccessibilityService() {
         val name = LoadoutStore.activeName(this)
         panelLoadoutButton?.text = "Loadout: $name"
         clickLoadoutLabel?.text = name
+        if (clickSequenceRows != null) refreshClickSequence(force = true)
     }
 
     /** Called by the app after the active loadout changed, so the windows show the right name. */
@@ -1690,7 +1692,7 @@ class AutomationService : AccessibilityService() {
         }
     }
 
-    // ---- the click window: toolbar + status bar (auto-clicker style) ----
+    // ---- the click window: future-proof compact / expanded control dock ----
 
     private var clickToolbarView: View? = null
     private var clickButtonsBox: View? = null
@@ -1699,6 +1701,13 @@ class AutomationService : AccessibilityService() {
     private var clickStatusText: TextView? = null
     private var clickPauseButton: TextView? = null
     private var clickLoadoutLabel: TextView? = null
+    private var clickSequenceRows: LinearLayout? = null
+    private var clickSequenceSummary: TextView? = null
+    private var clickSequencePanel: View? = null
+    private var clickExpanded = false
+    private var clickSequenceVisible = false
+    private var clickMoreVisible = false
+    private var clickSequenceSignature = ""
 
     fun isClickWindowShown(): Boolean = clickToolbarView != null
 
@@ -1716,7 +1725,10 @@ class AutomationService : AccessibilityService() {
     private val statusTicker = object : Runnable {
         override fun run() {
             refreshStatusBar()
-            if (clickStatusView != null) mainHandler.postDelayed(this, 500L)
+            if (clickToolbarView != null) {
+                refreshClickSequence()
+                mainHandler.postDelayed(this, 900L)
+            }
         }
     }
 
@@ -1731,10 +1743,9 @@ class AutomationService : AccessibilityService() {
     }
 
     /**
-     * The click window: a compact toolbar (play, hold, tap, swipe, steps, remove, save, open app,
-     * show/hide points, switch to the run window, loadout, close) and a status bar (stop, pause,
-     * loop and step counters, timer). Tap a marker for the step's settings. Both parts are accessibility
-     * overlays, so no "display over other apps" permission is needed. The toolbar hides while something runs.
+     * Floating controls use a small, stable primary dock and progressive disclosure for secondary
+     * actions. The sequence drawer is independent from the compact/expanded control size and reads
+     * the active loadout from ActionStore, so it never depends on a stale Builder snapshot.
      */
     @SuppressLint("ClickableViewAccessibility")
     fun showClickWindow() {
@@ -1743,153 +1754,323 @@ class AutomationService : AccessibilityService() {
         val wm = getSystemService(WINDOW_SERVICE) as WindowManager
         val density = resources.displayMetrics.density
         fun px(dp: Int) = (dp * density).toInt()
-
         val teal = getColor(R.color.brand_primary)
+        val accent = getColor(R.color.brand_accent_dark)
         val surfaceColor = getColor(R.color.surface)
-        val light = Color.argb(246, Color.red(surfaceColor), Color.green(surfaceColor), Color.blue(surfaceColor))
+        val surface = Color.argb(248, Color.red(surfaceColor), Color.green(surfaceColor), Color.blue(surfaceColor))
+        val tile = Color.argb(255, 24, 53, 82)
+        val line = Color.argb(110, 104, 151, 190)
         fun rounded(color: Int, radiusDp: Int) = GradientDrawable().apply {
             setColor(color)
             cornerRadius = px(radiusDp).toFloat()
+            setStroke(px(1), line)
         }
-        val hints = mapOf(
-            "▶" to "Play your steps", "●" to "Add a hold", "＋" to "Add a tap", "↗" to "Add a swipe",
-            "☰" to "Sort, merge, summon, wait", "−" to "Remove the last step", "✓" to "Everything is saved",
-            "⚙" to "Open MyApp", "◉" to "Show or hide the markers", "⇄" to "Switch to the run window",
-            "⟳" to "Switch loadout", "✕" to "Close this window", "⏺" to "Record: do taps and swipes yourself",
-            "🔍" to "Find text or a picture", "ƒx" to "Functions, values, blocks, Termux",
-            "■" to "Stop", "⏸" to "Pause", "▾" to "Drag to move this window"
-        )
-        fun tool(label: String, onClick: () -> Unit): TextView = TextView(this).apply {
-            contentDescription = hints[label] ?: label
-            setOnLongClickListener { toast(hints[label] ?: label); true }
-            text = label
-            textSize = 20f
-            gravity = Gravity.CENTER
-            setTextColor(teal)
-            setBackground(rounded(light, 10))
+        fun textView(value: String, size: Float, color: Int, bold: Boolean = false) = TextView(this).apply {
+            text = value
+            textSize = size
+            setTextColor(color)
+            gravity = Gravity.CENTER_VERTICAL
+            if (bold) setTypeface(typeface, android.graphics.Typeface.BOLD)
+        }
+        fun actionButton(symbol: String, title: String, description: String, onClick: () -> Unit): LinearLayout {
+            val icon = textView(symbol, 19f, teal, true).apply { gravity = Gravity.CENTER }
+            val label = textView(title, 12f, getColor(R.color.text_primary), true).apply { gravity = Gravity.CENTER }
+            return LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER
+                background = rounded(tile, 10)
+                isClickable = true
+                isFocusable = true
+                contentDescription = description
+                setOnLongClickListener { toast(description); true }
+                addView(icon, LinearLayout.LayoutParams(-1, px(25)))
+                addView(label, LinearLayout.LayoutParams(-1, px(20)))
+                setPadding(px(3), px(3), px(3), px(3))
+                setOnClickListener { onClick() }
+            }
+        }
+        fun addGridRow(parent: LinearLayout, items: List<View>) {
+            val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+            items.forEachIndexed { index, view ->
+                val lp = LinearLayout.LayoutParams(0, px(52), 1f)
+                if (index > 0) lp.marginStart = px(5)
+                row.addView(view, lp)
+            }
+            parent.addView(row, LinearLayout.LayoutParams(-1, px(52)).apply { bottomMargin = px(5) })
+        }
+        fun sectionTitle(title: String): TextView = textView(title.uppercase(), 10f, accent, true).apply {
+            setPadding(px(4), px(7), px(4), px(3))
+        }
+        fun moreItem(title: String, description: String, onClick: () -> Unit): TextView = textView(title, 12f, getColor(R.color.text_primary), true).apply {
+            background = rounded(tile, 8)
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(px(9), 0, px(5), 0)
+            contentDescription = description
             isClickable = true
             isFocusable = true
+            setOnLongClickListener { toast(description); true }
             setOnClickListener { onClick() }
         }
-        val cell = { LinearLayout.LayoutParams(px(44), px(44)) }
-        fun row(a: TextView, b: TextView): LinearLayout = LinearLayout(this).apply {
+
+        // The header is also the drag handle. Its chevron changes only the dock size.
+        val title = textView("MYAPP  •  CONTROLS", 12f, getColor(R.color.text_primary), true)
+        val expand = textView("⌄", 22f, teal, true).apply { gravity = Gravity.CENTER }
+        val header = LinearLayout(this).apply {
+            contentDescription = "Drag to move the floating controls, tap to expand or collapse"
             orientation = LinearLayout.HORIZONTAL
-            addView(a, cell())
-            addView(b, cell())
+            gravity = Gravity.CENTER_VERTICAL
+            background = rounded(tile, 10)
+            setPadding(px(10), 0, px(7), 0)
+            addView(title, LinearLayout.LayoutParams(0, px(38), 1f))
+            addView(expand, LinearLayout.LayoutParams(px(30), px(38)))
         }
 
-        // ----- toolbar -----
-        val featureMenu = LinearLayout(this).apply {
+        val primary = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(0, px(6), 0, 0)
+        }
+        addGridRow(primary, listOf(
+            actionButton("▶", "Run", "Start the current automation sequence") { startCustomFromWindow() },
+            actionButton("＋", "Add tap", "Add a tap point") { addAction(ActionType.CLICK) }
+        ))
+        addGridRow(primary, listOf(
+            actionButton("●", "Add hold", "Add a long press") { addAction(ActionType.HOLD) },
+            actionButton("↗", "Add swipe", "Add a swipe or drag") { addAction(ActionType.DRAG) }
+        ))
+
+        // Sequence is an independent disclosure surface and is available in both dock sizes.
+        val sequenceRows = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        val sequenceSummary = textView("☷  Sequence · 0 steps     ⌄", 12f, getColor(R.color.text_primary), true).apply {
+            contentDescription = "Show or hide the automation sequence"
+            background = rounded(tile, 9)
+            setPadding(px(10), 0, px(8), 0)
+            isClickable = true
+            isFocusable = true
+        }
+        val screenDpHeight = resources.displayMetrics.heightPixels / density
+        val availableSecondaryHeight = (screenDpHeight - 325f).toInt().coerceIn(36, 190)
+        val sequenceScroll = ScrollView(this).apply {
+            isFillViewport = false
+            visibility = View.GONE
+            background = rounded(tile, 9)
+            setPadding(px(5), px(3), px(5), px(3))
+            addView(sequenceRows, android.view.ViewGroup.LayoutParams(-1, -2))
+        }
+        // More is a registry-like set of grouped actions. New actions can be added here without
+        // changing the primary dock or sequence component.
+        val morePanel = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             visibility = View.GONE
+            setPadding(0, px(5), 0, 0)
         }
-        fun featureItem(label: String, type: ActionType) {
-            featureMenu.addView(
-                tool(label) {
-                    addAction(type)
-                    featureMenu.visibility = View.GONE
-                }.apply { textSize = 14f },
-                LinearLayout.LayoutParams(px(88), px(38))
-            )
+        fun addMoreGroup(name: String, items: List<Pair<String, () -> Unit>>) {
+            morePanel.addView(sectionTitle(name))
+            items.chunked(2).forEach { pair ->
+                val views = pair.map { (label, callback) -> moreItem(label, "Open $label", callback) }
+                val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+                views.forEachIndexed { index, v ->
+                    val lp = LinearLayout.LayoutParams(0, px(38), 1f)
+                    if (index > 0) lp.marginStart = px(5)
+                    row.addView(v, lp)
+                }
+                if (views.size == 1) row.addView(View(this), LinearLayout.LayoutParams(0, px(38), 1f).apply { marginStart = px(5) })
+                morePanel.addView(row, LinearLayout.LayoutParams(-1, px(38)).apply { bottomMargin = px(4) })
+            }
         }
-        featureItem("Sort", ActionType.SORT)
-        featureItem("Merge", ActionType.MERGE)
-        featureItem("Summon", ActionType.SUMMON)
-        featureItem("Wait", ActionType.WAIT)
-
-        val buttons = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        buttons.addView(row(tool("▶") { startCustomFromWindow() }, tool("●") { addAction(ActionType.HOLD) }))
-        buttons.addView(row(tool("＋") { addAction(ActionType.CLICK) }, tool("↗") { addAction(ActionType.DRAG) }))
-        buttons.addView(row(
-            tool("☰") { featureMenu.visibility = if (featureMenu.visibility == View.VISIBLE) View.GONE else View.VISIBLE },
-            tool("−") { removeLastAction() }
+        addMoreGroup("Record & detect", listOf(
+            "⏺  Recorder" to { startRecording() },
+            "◉  Show / hide clicks" to { toggleMarkers() },
+            "⌕  Find text / image" to { addDetect() },
+            "✓  Save status" to { toast("Saved in ${LoadoutStore.activeName(this)}. Changes are saved automatically.") }
         ))
-        buttons.addView(row(
-            tool("✓") { toast("Saved in ${LoadoutStore.activeName(this)}. Everything is saved as you go.") },
-            tool("⚙") { openApp() }
+        addMoreGroup("Board & timing", listOf(
+            "☰  Sort" to { addAction(ActionType.SORT) },
+            "⇄  Merge" to { addAction(ActionType.MERGE) },
+            "♟  Summon" to { addAction(ActionType.SUMMON) },
+            "◷  Wait" to { addAction(ActionType.WAIT) }
         ))
-        buttons.addView(row(tool("◉") { toggleMarkers() }, tool("⇄") { switchToRunWindow() }))
-        buttons.addView(row(tool("⟳") { cycleLoadout() }, tool("✕") { hideClickWindow() }))
-        buttons.addView(row(tool("⏺") { startRecording() }, tool("🔍") { addDetect() }))
-        buttons.addView(tool("ƒx") { logicMenu() }, LinearLayout.LayoutParams(px(88), px(38)))
-        buttons.addView(featureMenu)
+        addMoreGroup("Edit & navigate", listOf(
+            "−  Remove last step" to { removeLastAction() },
+            "ƒx  Functions & Values" to { logicMenu() },
+            "⟳  Switch loadout" to { cycleLoadout() },
+            "▣  Run window" to { switchToRunWindow() },
+            "⌂  Open MyApp" to { openApp() },
+            "✕  Close window" to { hideClickWindow() }
+        ))
 
-        val handle = tool("▾") { }.apply { textSize = 16f }
-        val toolbar = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            background = rounded(light, 12)
-            setPadding(px(4), px(2), px(4), px(4))
-            addView(handle, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, px(28)))
-            addView(buttons)
+        val moreScroll = ScrollView(this).apply {
+            visibility = View.GONE
+            isFillViewport = false
+            addView(morePanel, android.view.ViewGroup.LayoutParams(-1, -2))
         }
-        val toolbarParams = overlayParams().apply {
-            x = px(8)
-            y = px(70)
-        }
-        makeDraggable(handle, toolbar, toolbarParams) {
-            buttons.visibility = if (buttons.visibility == View.VISIBLE) View.GONE else View.VISIBLE
-            handle.text = if (buttons.visibility == View.VISIBLE) "▾" else "▴"
+        fun updateSecondaryPanelHeights() {
+            val openCount = (if (clickSequenceVisible) 1 else 0) + (if (clickMoreVisible) 1 else 0)
+            val height = if (openCount > 1) (availableSecondaryHeight / openCount).coerceAtLeast(28) else availableSecondaryHeight
+            sequenceScroll.layoutParams = sequenceScroll.layoutParams.apply { this.height = px(height) }
+            moreScroll.layoutParams = moreScroll.layoutParams.apply { this.height = px(height) }
         }
 
-        // ----- status bar -----
-        val stop = tool("■") { onPanelStop() }.apply { setTextColor(getColor(R.color.error)) }
-        val pause = tool("⏸") { togglePause() }
-        val statusText = TextView(this).apply {
-            text = "Ready"
-            textSize = 14f
-            setTextColor(getColor(R.color.text_primary))
+        val moreToggle = textView("•••  More tools", 12f, teal, true).apply {
+            contentDescription = "Show or hide additional automation tools"
+            gravity = Gravity.CENTER
+            background = rounded(tile, 9)
             setPadding(px(8), 0, px(8), 0)
+            isClickable = true
+            isFocusable = true
+            setOnClickListener {
+                clickMoreVisible = !clickMoreVisible
+                clickExpanded = clickMoreVisible
+                moreScroll.visibility = if (clickMoreVisible) View.VISIBLE else View.GONE
+                updateSecondaryPanelHeights()
+                expand.text = if (clickExpanded) "⌃" else "⌄"
+            }
         }
-        val loadoutLabel = TextView(this).apply {
-            textSize = 11f
-            setTextColor(getColor(R.color.brand_accent_dark))
-            setPadding(px(8), 0, px(8), 0)
-        }
-        val textColumn = LinearLayout(this).apply {
+
+        val content = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            addView(statusText)
-            addView(loadoutLabel)
+            background = rounded(surface, 14)
+            setPadding(px(6), px(6), px(6), px(6))
+            addView(header, LinearLayout.LayoutParams(-1, px(38)))
+            addView(primary)
+            addView(sequenceSummary, LinearLayout.LayoutParams(-1, px(38)).apply { topMargin = px(1) })
+            addView(sequenceScroll, LinearLayout.LayoutParams(-1, px(availableSecondaryHeight)).apply { topMargin = px(4) })
+            addView(moreToggle, LinearLayout.LayoutParams(-1, px(34)).apply { topMargin = px(5) })
+            addView(moreScroll, LinearLayout.LayoutParams(-1, px(availableSecondaryHeight)).apply { topMargin = px(4) })
         }
+        sequenceSummary.setOnClickListener {
+            clickSequenceVisible = !clickSequenceVisible
+            sequenceScroll.visibility = if (clickSequenceVisible) View.VISIBLE else View.GONE
+            updateSecondaryPanelHeights()
+            sequenceSummary.text = "☷  Sequence · ${ActionStore.load(this).actions.size} steps     ${if (clickSequenceVisible) "⌃" else "⌄"}"
+            if (clickSequenceVisible) refreshClickSequence(force = true)
+        }
+        val toolbarParams = overlayParams().apply { x = px(8); y = px(90) }
+        makeDraggable(header, content, toolbarParams) {
+            clickExpanded = !clickExpanded
+            clickMoreVisible = clickExpanded
+            moreScroll.visibility = if (clickExpanded) View.VISIBLE else View.GONE
+            updateSecondaryPanelHeights()
+            expand.text = if (clickExpanded) "⌃" else "⌄"
+        }
+
+        // Status strip remains a separate draggable overlay, preserving the existing run controls.
+        val stop = textView("■", 20f, getColor(R.color.error), true).apply { gravity = Gravity.CENTER; contentDescription = "Stop automation"; background = rounded(surface, 10); isClickable = true; setOnClickListener { onPanelStop() } }
+        val pause = textView("Ⅱ", 20f, teal, true).apply { gravity = Gravity.CENTER; contentDescription = "Pause or resume automation"; background = rounded(surface, 10); isClickable = true; setOnClickListener { togglePause() } }
+        val statusText = textView("Ready", 14f, getColor(R.color.text_primary), true).apply { setPadding(px(8), 0, px(8), 0) }
+        val loadoutLabel = textView("", 11f, accent).apply { setPadding(px(8), 0, px(8), 0) }
+        val textColumn = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; addView(statusText); addView(loadoutLabel) }
         val statusBar = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            background = rounded(light, 12)
+            background = rounded(surface, 12)
             setPadding(px(4), px(2), px(8), px(2))
-            addView(stop, LinearLayout.LayoutParams(px(40), px(40)))
-            addView(pause, LinearLayout.LayoutParams(px(40), px(40)))
+            addView(stop, LinearLayout.LayoutParams(px(36), px(38)))
+            addView(pause, LinearLayout.LayoutParams(px(36), px(38)))
             addView(textColumn)
         }
-        val statusParams = overlayParams().apply {
-            x = px(60)
-            y = px(8)
-        }
+        val statusParams = overlayParams().apply { x = px(8); y = px(8) }
         makeDraggable(textColumn, statusBar, statusParams)
 
         try {
-            wm.addView(toolbar, toolbarParams)
+            wm.addView(content, toolbarParams)
             wm.addView(statusBar, statusParams)
         } catch (e: Exception) {
             toast("Couldn't show the click window: ${e.message}")
-            try {
-                wm.removeView(toolbar)
-            } catch (_: Exception) {
-            }
+            runCatching { wm.removeView(content) }
             return
         }
-        clickToolbarView = toolbar
-        clickButtonsBox = buttons
-        clickFeatureMenu = featureMenu
+        clickToolbarView = content
+        clickButtonsBox = primary
+        clickFeatureMenu = morePanel
+        clickSequenceRows = sequenceRows
+        clickSequenceSummary = sequenceSummary
+        clickSequencePanel = sequenceScroll
         clickStatusView = statusBar
         clickStatusText = statusText
         clickPauseButton = pause
         clickLoadoutLabel = loadoutLabel
+        clickExpanded = false
+        clickSequenceVisible = false
+        clickMoreVisible = false
+        primary.visibility = View.VISIBLE
+        moreToggle.visibility = View.VISIBLE
         counters = "Ready"
         updateLoadoutLabels()
         refreshStatusBar()
+        refreshClickSequence(force = true)
         mainHandler.removeCallbacks(statusTicker)
         mainHandler.postDelayed(statusTicker, 500L)
         updateNotification()
     }
+
+    private fun refreshClickSequence(force: Boolean = false) {
+        val rows = clickSequenceRows ?: return
+        val summary = clickSequenceSummary ?: return
+        val data = ActionStore.load(this)
+        val signature = buildString {
+            append(LoadoutStore.activeId(this@AutomationService)).append('|')
+            data.actions.forEach { a -> append(a.type.name).append(':').append(a.x1).append(',').append(a.y1).append(':').append(a.x2).append(',').append(a.y2).append(':').append(a.repeat).append(':').append(a.holdMin).append(',').append(a.holdMax).append(':').append(a.waitMin).append(',').append(a.waitMax).append(':').append(a.jitter).append(':').append(a.target).append(':').append(a.skip).append(';') }
+        }
+        if (!force && signature == clickSequenceSignature) return
+        clickSequenceSignature = signature
+        summary.text = "☷  Sequence · ${data.actions.size} steps     ${if (clickSequenceVisible) "⌃" else "⌄"}"
+        rows.removeAllViews()
+        if (data.actions.isEmpty()) {
+            rows.addView(TextView(this).apply {
+                text = "No steps yet. Add a tap, hold, swipe or action."
+                textSize = 12f
+                setTextColor(getColor(R.color.text_secondary))
+                setPadding((8 * resources.displayMetrics.density).toInt(), (12 * resources.displayMetrics.density).toInt(), (8 * resources.displayMetrics.density).toInt(), (12 * resources.displayMetrics.density).toInt())
+            })
+            return
+        }
+        data.actions.forEachIndexed { index, action ->
+            val typeLabel = when (action.type) {
+                ActionType.CLICK -> "Tap"
+                ActionType.DRAG -> "Swipe"
+                ActionType.HOLD -> "Hold"
+                ActionType.WAIT -> "Wait"
+                ActionType.SORT -> "Sort"
+                ActionType.MERGE -> "Merge"
+                ActionType.SUMMON -> "Summon"
+                ActionType.FIND -> "Find"
+                ActionType.IF -> "If found"
+                ActionType.WAITFOR -> "Wait for"
+                ActionType.GROUP -> "Group"
+                ActionType.IFBLOCK -> "If / else"
+                ActionType.RUNSCRIPT -> "Termux script"
+                else -> action.type.name.lowercase().replace('_', ' ').replaceFirstChar { it.uppercase() }
+            }
+            val detail = when (action.type) {
+                ActionType.CLICK, ActionType.HOLD -> "${action.x1}, ${action.y1} · ${action.holdMin} ms · ×${action.repeat}"
+                ActionType.DRAG -> "${action.x1}, ${action.y1} → ${action.x2}, ${action.y2} · ×${action.repeat}"
+                ActionType.WAIT -> "${action.holdMin} ms · ×${action.repeat}"
+                else -> "${action.target.ifBlank { "Step action" }} · ×${action.repeat}"
+            }
+            val row = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding((8 * resources.displayMetrics.density).toInt(), (6 * resources.displayMetrics.density).toInt(), (8 * resources.displayMetrics.density).toInt(), (6 * resources.displayMetrics.density).toInt())
+                isClickable = true
+                isFocusable = true
+                setOnClickListener { openActionSettings(index) }
+                addView(TextView(this@AutomationService).apply {
+                    text = "${index + 1}.  $typeLabel"
+                    textSize = 12f
+                    setTextColor(getColor(R.color.text_primary))
+                    setTypeface(typeface, android.graphics.Typeface.BOLD)
+                })
+                addView(TextView(this@AutomationService).apply {
+                    text = detail
+                    textSize = 10f
+                    setTextColor(getColor(R.color.text_secondary))
+                })
+            }
+            rows.addView(row, LinearLayout.LayoutParams(-1, -2))
+            if (index < data.actions.lastIndex) rows.addView(View(this).apply { setBackgroundColor(Color.argb(55, 120, 160, 195)) }, LinearLayout.LayoutParams(-1, pxForSequenceDivider()))
+        }
+    }
+
+    private fun pxForSequenceDivider(): Int = (resources.displayMetrics.density).toInt().coerceAtLeast(1)
 
     fun hideClickWindow() {
         hideMarkers()
@@ -1908,6 +2089,13 @@ class AutomationService : AccessibilityService() {
         clickStatusText = null
         clickPauseButton = null
         clickLoadoutLabel = null
+        clickSequenceRows = null
+        clickSequenceSummary = null
+        clickSequencePanel = null
+        clickSequenceSignature = ""
+        clickExpanded = false
+        clickSequenceVisible = false
+        clickMoreVisible = false
         mainHandler.removeCallbacks(statusTicker)
         updateNotification()
     }

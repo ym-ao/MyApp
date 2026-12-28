@@ -49,3 +49,14 @@ Future features should be placed in the nearest existing hub where appropriate. 
 ## Regression boundaries
 
 Presentation changes must not alter accessibility service registration, permissions, screenshot capture, gesture dispatch, OCR algorithms/thresholds, tile matching, grid geometry, BoardPlanner rules, action execution, storage formats, loadout serialization, Termux command/token protocol, page-agent protocol, or floating overlay window flags and lifecycle. Preserve intent extras and existing binding IDs.
+
+## Floating click-window architecture (approved 2026-12-28)
+
+The floating click window uses two sizes with progressive disclosure:
+
+- **Compact dock:** Run, Add tap, Add hold, and Add swipe remain immediately available. The independent Sequence toggle and More entry remain discoverable.
+- **Expanded dock:** exposes secondary tools in named groups without changing the primary action layout.
+- **Sequence drawer:** can be opened independently of the dock size, displays the active loadout's current ordered steps, and opens the existing step-settings flow when a row is selected.
+- **More groups:** Record & Detect (Recorder, Show/Hide clicks, Find text/image, Save status); Board & Timing (Sort, Merge, Summon, Wait); Edit & Navigate (Remove last step, Functions & Values, Switch loadout, Run window, Open MyApp, Close window).
+
+Future floating actions must be added to an existing or new named group through the grouped-action builder. Promote an action to the compact dock only when it is a frequent primary action; do not add permanent rows or shrink existing touch targets to make room. Long secondary lists must remain scrollable and their viewports must adapt to available display height. Sequence data must always be read from the active `ActionStore` loadout and must not maintain a second editable copy. Existing callbacks, recorder behavior, marker operations, accessibility overlay flags, and storage formats are invariant.

@@ -62,3 +62,8 @@ The launcher icon and in-app brand mark use a simple automation robot motif in T
 ## Preservation constraints
 
 A visual redesign must not change accessibility service registration, screenshot capture, gesture dispatch, OCR thresholds, grid geometry, board planning, action execution, storage formats, loadout serialization, Termux command protocol, agent protocol, or floating overlay behavior. Preserve existing view IDs, layout resource names, intent extras and storage contracts.
+
+
+## Floating automation controls
+
+The floating click window uses progressive disclosure: a compact primary dock exposes Run, Add tap, Add hold, and Add swipe; a grouped More surface exposes secondary tools; and the Sequence drawer has an independent visibility toggle. The More surface and Sequence drawer are separate scroll regions with height limits derived from the available display height. New floating actions should be added to a named group through the grouped-action builder, not added as another permanent primary-dock row unless usage data justifies promoting them. Existing action callbacks, storage, recorder, markers, and accessibility overlay lifecycle must remain the source of behavior.

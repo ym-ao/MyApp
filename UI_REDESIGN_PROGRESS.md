@@ -132,3 +132,17 @@ Audit:
 - Reviewed the other `ActionStore.save()` call sites in the uploaded Kotlin sources. Service-side click/marker writes load the current list before modifying it; the settings editor loads its selected step on entry; no second matching background-pause whole-list overwrite was found in the reviewed call sites.
 - ZIP integrity and duplicate-entry checks passed. Source-level regression assertions passed.
 - Full Gradle compilation/device execution could not be run here because the archive has no Gradle wrapper and Gradle is not installed in this environment. Build and on-device verification remain required.
+
+## Floating click window: compact / expanded architecture (2026-12-28)
+
+Implemented the approved two-size direction in `AutomationService.kt` while retaining the existing accessibility-service and `ActionStore` execution paths.
+
+- Compact dock keeps Run, Add tap, Add hold, and Add swipe immediately available.
+- Expanded tools are grouped into Record & Detect, Board & Timing, and Edit & Navigate; this retains Recorder, Show/Hide clicks, Find text/image, Save status, Sort, Merge, Summon, Wait, Remove last step, Functions & Values (ƒx), Switch loadout, Run window, Open MyApp, and Close window.
+- Functions & Values remains available; no action family was intentionally removed.
+- Sequence drawer has its own toggle independent of compact/expanded mode, reads the active loadout directly from `ActionStore`, refreshes while open, and opens the existing step settings screen when a row is selected.
+- Sequence and More content use independently scrollable, screen-height-adaptive viewports to avoid unbounded overlay growth on smaller displays.
+- Existing recorder, marker, action creation, loadout, run-window, and FX callbacks remain the underlying handlers; no new storage format or automation action protocol was introduced.
+- The action groups are built through a reusable grouped-action helper so future tools can be added to an appropriate category without changing the primary dock layout.
+
+Verification performed for this update: source-level review of all existing click-window actions and callback targets; static checks for retained action entry points and overlay cleanup; ZIP integrity and XML parsing. A full Gradle build and on-device interaction test were not available in this environment and remain required before acceptance.
