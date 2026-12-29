@@ -1909,6 +1909,16 @@ class AutomationService : AccessibilityService() {
             sequenceScroll.layoutParams = sequenceScroll.layoutParams.apply { this.height = px(height) }
             moreScroll.layoutParams = moreScroll.layoutParams.apply { this.height = px(height) }
         }
+        fun setMorePanelVisible(visible: Boolean) {
+            clickMoreVisible = visible
+            clickExpanded = visible
+            // The panel is a child of the ScrollView. Showing only the ScrollView leaves
+            // an empty translucent area because the child remains GONE from initialization.
+            morePanel.visibility = if (visible) View.VISIBLE else View.GONE
+            moreScroll.visibility = if (visible) View.VISIBLE else View.GONE
+            updateSecondaryPanelHeights()
+            expand.text = if (visible) "⌃" else "⌄"
+        }
 
         val moreToggle = textView("•••  More tools", 12f, teal, true).apply {
             contentDescription = "Show or hide additional automation tools"
@@ -1918,11 +1928,7 @@ class AutomationService : AccessibilityService() {
             isClickable = true
             isFocusable = true
             setOnClickListener {
-                clickMoreVisible = !clickMoreVisible
-                clickExpanded = clickMoreVisible
-                moreScroll.visibility = if (clickMoreVisible) View.VISIBLE else View.GONE
-                updateSecondaryPanelHeights()
-                expand.text = if (clickExpanded) "⌃" else "⌄"
+                setMorePanelVisible(!clickMoreVisible)
             }
         }
 
@@ -1946,11 +1952,7 @@ class AutomationService : AccessibilityService() {
         }
         val toolbarParams = overlayParams().apply { x = px(8); y = px(90) }
         makeDraggable(header, content, toolbarParams) {
-            clickExpanded = !clickExpanded
-            clickMoreVisible = clickExpanded
-            moreScroll.visibility = if (clickExpanded) View.VISIBLE else View.GONE
-            updateSecondaryPanelHeights()
-            expand.text = if (clickExpanded) "⌃" else "⌄"
+            setMorePanelVisible(!clickMoreVisible)
         }
 
         // Status strip remains a separate draggable overlay, preserving the existing run controls.

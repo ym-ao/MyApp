@@ -146,3 +146,18 @@ Implemented the approved two-size direction in `AutomationService.kt` while reta
 - The action groups are built through a reusable grouped-action helper so future tools can be added to an appropriate category without changing the primary dock layout.
 
 Verification performed for this update: source-level review of all existing click-window actions and callback targets; static checks for retained action entry points and overlay cleanup; ZIP integrity and XML parsing. A full Gradle build and on-device interaction test were not available in this environment and remain required before acceptance.
+
+## More-tools visibility regression (2026-12-30)
+
+Reviewed the user's screenshot showing a large empty area after opening More tools. Root cause was a nested visibility-state mismatch in `AutomationService.showClickWindow()`:
+
+- `morePanel` (the LinearLayout containing all secondary action groups) was initialized as `GONE`.
+- The More toggle and header only changed the parent `moreScroll` visibility, never changing the child's visibility.
+- Android therefore displayed the scroll container's reserved viewport while keeping all secondary action rows hidden.
+
+Fix:
+- Added one `setMorePanelVisible()` state transition used by both the More button and header toggle.
+- The helper synchronizes the parent ScrollView and its child LinearLayout visibility, the expanded-state flag, viewport sizing, and chevron.
+- Closing More hides both parent and child; reopening restores all grouped actions.
+
+This fixes the empty More panel without changing the existing action callbacks or action storage. Source-level checks and archive integrity passed. Device interaction and full Gradle compilation still require the user's Android build environment.
