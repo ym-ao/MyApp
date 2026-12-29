@@ -167,3 +167,13 @@ This fixes the empty More panel without changing the existing action callbacks o
 - More action tiles now support up to two lines, with a taller row when a label needs wrapping; shorter rows remain compact.
 - No action labels, callbacks, action types, or persistence behavior were changed.
 - Termux integration assessment: the current bridge is useful but not a full bidirectional RPC channel. Termux can send `run`, `list`, `tap`, `set`, and `stop` commands to a live MyApp accessibility service. MyApp can launch Termux scripts and pass recognized text; scripts can write values back through the token-protected `set` command. Current script completion reports only `done`/`failed`, not arbitrary stdout/stderr, and Termux cannot currently query arbitrary MyApp values or receive structured command responses. See the user-facing handoff for a concrete round-trip example and limitations.
+
+
+## Termux Bridge v2 implementation
+
+- Added authenticated protocol v2 commands: ping, status, get, getall, set, steps, run, agent, tap, stop and script-result callback.
+- Termux can inspect/update named MyApp values, inspect the active loadout's steps, start a saved function or current sequence, dispatch a tap and request a stop.
+- MyApp Run Termux Script now captures stdout, stderr and exit code and returns them to named values (`NAME.stdout`, `NAME.stderr`, `NAME.exit_code`) while preserving the existing `NAME=done/failed` status contract.
+- Added a generated Termux helper in Builder → Values & Functions and documented setup, permissions, commands, limits and troubleshooting in `docs/TERMUX_BRIDGE_V2.md`.
+- Receiver commands require the per-install token; values/output are bounded to prevent oversized broadcasts.
+- Static source and packaging checks completed. A full Gradle build and real Termux/device round-trip remain required before declaring device acceptance.

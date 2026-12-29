@@ -48,19 +48,82 @@ fun Context.checkValue(target: String): Boolean {
     return if (p[1].startsWith("!")) !now.equals(p[1].drop(1), true) else now.equals(p[1], true)
 }
 
-/** Runs a command in Termux, then sets the value to done (or failed) by itself when the command ends. */
+/** Runs a shell command in Termux and returns status, stdout, stderr and exit code to named MyApp values. */
 fun Context.runTermuxScript(command: String, valueName: String) {
-    val finish = "rc=\$?; if [ \$rc -eq 0 ]; then s=done; else s=failed; fi; " +
-        "am broadcast -n com.example.myapp/.TermuxReceiver -a x --es token ${TermuxReceiver.token(this)} --es cmd \"set \$2 \$s\" >/dev/null 2>&1"
+    val key = valueName.trim()
+    if (!key.matches(Regex("[A-Za-z0-9_.-]{1,80}"))) {
+        getSharedPreferences("myapp_values", Context.MODE_PRIVATE).edit()
+            .putString("bridge.last_status", "failed")
+            .putString("bridge.last_error", "Invalid Termux result value name").apply()
+        return
+    }
+    val requestId = java.util.UUID.randomUUID().toString().replace("-", "").take(16)
+    val prefs = getSharedPreferences("myapp_values", Context.MODE_PRIVATE)
+    prefs.edit().putString("bridge.last_request", requestId).putString("bridge.last_status", "running")
+        .putString(key, "running").putString("$key.request_id", requestId)
+        .putString("$key.stdout", "").putString("$key.stderr", "").putString("$key.exit_code", "").apply()
+    // Arguments are passed positionally, never interpolated into shell source.
+    // Output is capped before Base64 encoding to keep broadcasts comfortably below Binder limits.
+    val script = """
+        out=${'$'}(mktemp); err=${'$'}(mktemp)
+        sh -c "${'$'}1" >"${'$'}out" 2>"${'$'}err"
+        rc=${'$'}?
+        stdout64=${'$'}(head -c 12000 "${'$'}out" | base64 | tr -d '\n')
+        stderr64=${'$'}(head -c 12000 "${'$'}err" | base64 | tr -d '\n')
+        [ -n "${'$'}stdout64" ] || stdout64=-
+        [ -n "${'$'}stderr64" ] || stderr64=-
+        am broadcast -n com.example.myapp/.TermuxReceiver -a com.example.myapp.TERMUX_BRIDGE \
+          --es token "${'$'}3" --es cmd "result ${'$'}4 ${'$'}2 ${'$'}rc ${'$'}stdout64 ${'$'}stderr64" >/dev/null 2>&1
+        rm -f "${'$'}out" "${'$'}err"
+        exit ${'$'}rc
+    """.trimIndent()
     try {
         startService(android.content.Intent().setClassName("com.termux", "com.termux.app.RunCommandService")
             .setAction("com.termux.RUN_COMMAND")
             .putExtra("com.termux.RUN_COMMAND_PATH", "/data/data/com.termux/files/usr/bin/sh")
-            .putExtra("com.termux.RUN_COMMAND_ARGUMENTS", arrayOf("-c", "eval \"\$1\"; $finish", "sh", command, valueName))
+            .putExtra("com.termux.RUN_COMMAND_ARGUMENTS", arrayOf("-c", script, "sh", command, key, TermuxReceiver.token(this), requestId))
             .putExtra("com.termux.RUN_COMMAND_BACKGROUND", true))
     } catch (e: Exception) {
-        values().edit().putString(valueName, "failed").apply()
+        prefs.edit().putString(key, "failed").putString("$key.stderr", e.message ?: "Termux unavailable")
+            .putString("$key.exit_code", "-1").apply()
+        return
     }
+    android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
+        if (prefs.getString("$key.request_id", "") == requestId && prefs.getString(key, "") == "running") {
+            prefs.edit().putString(key, "failed").putString("$key.stderr", "Termux did not return a result within 30 minutes")
+                .putString("$key.exit_code", "-1").apply()
+        }
+    }, 30L * 60L * 1000L)
+}
+
+/** Starts a named function or the current automation list from an authenticated bridge request. */
+internal fun AutomationService.runBridgeJob(name: String, resultKey: String): Boolean {
+    val key = resultKey.trim()
+    if (key.isNotEmpty() && !key.matches(Regex("[A-Za-z0-9_.-]{1,80}"))) return false
+    if (jobActive || clickerBusy || timerRunning) return false
+    val prefs = getSharedPreferences("myapp_values", Context.MODE_PRIVATE)
+    prefs.edit().putString("bridge.last_status", "running").apply()
+    if (key.isNotEmpty()) prefs.edit().putString(key, "running").apply()
+    stopRequested = false
+    if (name == "@list" || name == "list") {
+        runCustomAfterDelay(0L) { ok, message ->
+            val status = if (ok) "done" else "failed"
+            prefs.edit().putString("bridge.last_status", status).apply()
+            if (key.isNotEmpty()) prefs.edit().putString(key, status)
+                .putString("$key.stderr", if (ok) "" else message).apply()
+        }
+        return true
+    }
+    clickerBusy = true
+    runFunction(name) { ok, message ->
+        clickerBusy = false
+        val status = if (ok) "done" else "failed"
+        prefs.edit().putString("bridge.last_status", status).apply()
+        if (key.isNotEmpty()) prefs.edit().putString(key, status)
+            .putString("$key.stderr", if (ok) "" else message).apply()
+        if (!ok) toast(message)
+    }
+    return true
 }
 
 private fun AutomationService.insertBlock(items: List<CustomAction>, inside: Int) {

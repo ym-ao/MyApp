@@ -121,6 +121,10 @@ Both read the board first, plan the drags, then perform them. Only tiles read co
 - **Merge Chain**: (1) the lowest tile (last in box order) is merged onto its neighbour in the previous box if that has the same level (otherwise onto the last other tile of that level); that result is only a carrier, not the destination. (2) The carrier is merged onto the highest-ranked (lowest box number) tile of the same level; that tile is the destination from now on. (3) While another tile of the destination's current level exists (taken from the end of the board), it is merged onto the destination. The whole chain is planned from one scan, like the sort, and nothing is read while tiles are moving; the level of the destination is carried along (two tiles of level L make one of level L + 1) instead of being read from the screen, because a freshly merged tile is often a picture the reader has never seen. With Safety checks on, the screen is checked after each merge (source box empty) and the chain stops if a merge didn't happen. It ends when no tile of the destination's level is left or you stop it. An optional setting reads the board again after every merge (slower; the game's upgrades can then be followed). Only confidently read tiles are used. Preview shows what the chain would do if nothing else changed.
 - Volume Down stops either one. Afterwards the board is read again; open **View Last Result** to check.
 
+## Termux Bridge v2
+
+MyApp and Termux can exchange named values and automation commands. Termux can inspect values and active steps, start a saved function or the active sequence, send tap/hold/swipe gestures, pause/resume, switch loadouts and stop jobs. MyApp can execute Termux scripts and receive stdout, stderr and exit codes into named values. See [`docs/TERMUX_BRIDGE_V2.md`](docs/TERMUX_BRIDGE_V2.md) for setup, commands, security and a round-trip example.
+
 ## Stable signing key
 `app/debug-shared.p12` is a debug-only signing key so every GitHub build is signed the same way and installs over the previous one. Do not use it for a Play Store release.
 

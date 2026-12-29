@@ -56,23 +56,33 @@ class LogicFragment : Fragment() {
     private fun draw() {
         box.removeAllViews()
         val t = TermuxReceiver.token(requireContext())
-        val cmd = "am broadcast -n com.example.myapp/.TermuxReceiver -a x --es token $t --es cmd \"run NAME\""
-        box.addView(text("Termux", 20f))
-        box.addView(text("Tap the command to copy it, then change the part in quotes: run NAME | list | tap X Y | set NAME VALUE | stop. Text copied by a Copy step pastes in Termux (long-press, Paste), or use termux-clipboard-get with Termux:API.", 12f))
-        box.addView(text(cmd, 12f) {
+        val helper = """mkdir -p "${'$'}PREFIX/bin"
+cat > "${'$'}PREFIX/bin/myapp" <<'MYAPP_BRIDGE_EOF'
+#!/data/data/com.termux/files/usr/bin/sh
+TOKEN='$t'
+am broadcast -n com.example.myapp/.TermuxReceiver -a com.example.myapp.TERMUX_BRIDGE --es token "${'$'}TOKEN" --es cmd "${'$'}*"
+MYAPP_BRIDGE_EOF
+chmod 700 "${'$'}PREFIX/bin/myapp"
+myapp ping"""
+        box.addView(text("Termux Bridge v2", 20f))
+        box.addView(text("Two-way communication is available. Termux can read/write MyApp values, start saved functions or the active sequence, inspect steps/status, send taps and stop jobs. MyApp can run Termux scripts and receive their stdout, stderr and exit code.", 12f))
+        box.addView(text("Copy Termux helper (token included)", 15f) {
             val cm = requireContext().getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
-            cm.setPrimaryClip(android.content.ClipData.newPlainText("cmd", cmd))
-            Toast.makeText(requireContext(), "Copied", Toast.LENGTH_SHORT).show()
+            cm.setPrimaryClip(android.content.ClipData.newPlainText("MyApp Termux Bridge", helper))
+            Toast.makeText(requireContext(), "Bridge helper copied. Paste it into Termux.", Toast.LENGTH_LONG).show()
         })
-        val setup = "mkdir -p ~/.termux; echo 'allow-external-apps=true' >> ~/.termux/termux.properties; termux-reload-settings"
-        box.addView(text("Direct send to Termux: run this once in Termux (tap to copy), restart Termux, then tap below to allow. Copy steps then also write ~/myapp_last.txt and ~/myapp_text.txt, and run ~/myapp_on_text.sh \"text\" if you create it.", 12f) {
+        box.addView(text("Run the copied helper in Termux. Then use: myapp ping | status | steps | get NAME | getall | set NAME VALUE | run FUNCTION result_name | run @list result_name | tap X Y [MS] | hold X Y MS | swipe X1 Y1 X2 Y2 [MS] | pause | resume | loadout ID | stop", 12f))
+        val setup = "mkdir -p ~/.termux; touch ~/.termux/termux.properties; grep -qxF 'allow-external-apps=true' ~/.termux/termux.properties || echo 'allow-external-apps=true' >> ~/.termux/termux.properties; termux-reload-settings"
+        box.addView(text("Enable external app commands in Termux (one-time setup)", 15f) {
             val cm = requireContext().getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
-            cm.setPrimaryClip(android.content.ClipData.newPlainText("setup", setup))
-            Toast.makeText(requireContext(), "Copied", Toast.LENGTH_SHORT).show()
+            cm.setPrimaryClip(android.content.ClipData.newPlainText("Termux setup", setup))
+            Toast.makeText(requireContext(), "Setup command copied. Run it in Termux, then restart Termux.", Toast.LENGTH_LONG).show()
         })
-        box.addView(text("Allow MyApp to run Termux commands") {
+        box.addView(text("Allow MyApp to run Termux commands (Android permission)") {
             requestPermissions(arrayOf("com.termux.permission.RUN_COMMAND"), 7)
         })
+        box.addView(text("MyApp → Termux result values", 16f))
+        box.addView(text("For a Run Termux Script step with status name 'job', MyApp stores job = done/failed, job.stdout, job.stderr and job.exit_code. Script output is capped at 12 KB per stream. A script can also call 'myapp set NAME VALUE' to update a separate MyApp value.", 12f))
         box.addView(text("Values", 20f))
         box.addView(text("Named numbers or words. A Read-value step fills one from the screen; an If value step checks it. Tap one to change or delete it.", 12f))
         values().all.entries.sortedBy { it.key }.forEach { (k, v) ->

@@ -1331,15 +1331,19 @@ class AutomationService : AccessibilityService() {
     }
 
     /** After a countdown, performs the custom list (all its repeats). */
-    fun runCustomAfterDelay(delayMs: Long) {
+    fun runCustomAfterDelay(delayMs: Long, onFinished: ((Boolean, String) -> Unit)? = null) {
         if (jobActive) {
             toast("Already running. Press Volume Down, or Stop on the window.")
+            onFinished?.invoke(false, "Already running")
             return
         }
         beginJob()
         if (delayMs > 0) toast("Switch to the game now. Starting in $delayMs ms. Press Volume Down to stop.")
         mainHandler.postDelayed({
-            runCustom { ok, message -> endJob(if (ok) "The custom list finished" else message) }
+            runCustom { ok, message ->
+                endJob(if (ok) "The custom list finished" else message)
+                onFinished?.invoke(ok, message)
+            }
         }, delayMs)
     }
 
