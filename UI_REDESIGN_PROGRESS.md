@@ -161,3 +161,9 @@ Fix:
 - Closing More hides both parent and child; reopening restores all grouped actions.
 
 This fixes the empty More panel without changing the existing action callbacks or action storage. Source-level checks and archive integrity passed. Device interaction and full Gradle compilation still require the user's Android build environment.
+
+## Floating More action tile sizing follow-up
+- Fixed long secondary-action labels such as `ƒx Functions & Values` being clipped by the previous fixed 38dp row height.
+- More action tiles now support up to two lines, with a taller row when a label needs wrapping; shorter rows remain compact.
+- No action labels, callbacks, action types, or persistence behavior were changed.
+- Termux integration assessment: the current bridge is useful but not a full bidirectional RPC channel. Termux can send `run`, `list`, `tap`, `set`, and `stop` commands to a live MyApp accessibility service. MyApp can launch Termux scripts and pass recognized text; scripts can write values back through the token-protected `set` command. Current script completion reports only `done`/`failed`, not arbitrary stdout/stderr, and Termux cannot currently query arbitrary MyApp values or receive structured command responses. See the user-facing handoff for a concrete round-trip example and limitations.

@@ -1804,7 +1804,13 @@ class AutomationService : AccessibilityService() {
         fun moreItem(title: String, description: String, onClick: () -> Unit): TextView = textView(title, 12f, getColor(R.color.text_primary), true).apply {
             background = rounded(tile, 8)
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(px(9), 0, px(5), 0)
+            // Secondary actions can have longer names (notably Functions & Values).
+            // Allow two readable lines instead of clipping the second line in a 38dp tile.
+            isSingleLine = false
+            maxLines = 2
+            ellipsize = null
+            setLineSpacing(px(1).toFloat(), 1f)
+            setPadding(px(9), px(3), px(5), px(3))
             contentDescription = description
             isClickable = true
             isFocusable = true
@@ -1866,15 +1872,16 @@ class AutomationService : AccessibilityService() {
         fun addMoreGroup(name: String, items: List<Pair<String, () -> Unit>>) {
             morePanel.addView(sectionTitle(name))
             items.chunked(2).forEach { pair ->
+                val rowHeightDp = if (pair.any { it.first.length > 20 }) 52 else 42
                 val views = pair.map { (label, callback) -> moreItem(label, "Open $label", callback) }
                 val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
                 views.forEachIndexed { index, v ->
-                    val lp = LinearLayout.LayoutParams(0, px(38), 1f)
+                    val lp = LinearLayout.LayoutParams(0, px(rowHeightDp), 1f)
                     if (index > 0) lp.marginStart = px(5)
                     row.addView(v, lp)
                 }
-                if (views.size == 1) row.addView(View(this), LinearLayout.LayoutParams(0, px(38), 1f).apply { marginStart = px(5) })
-                morePanel.addView(row, LinearLayout.LayoutParams(-1, px(38)).apply { bottomMargin = px(4) })
+                if (views.size == 1) row.addView(View(this), LinearLayout.LayoutParams(0, px(rowHeightDp), 1f).apply { marginStart = px(5) })
+                morePanel.addView(row, LinearLayout.LayoutParams(-1, px(rowHeightDp)).apply { bottomMargin = px(4) })
             }
         }
         addMoreGroup("Record & detect", listOf(
