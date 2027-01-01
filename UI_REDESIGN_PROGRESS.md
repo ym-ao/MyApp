@@ -177,3 +177,11 @@ This fixes the empty More panel without changing the existing action callbacks o
 - Added a generated Termux helper in Builder → Values & Functions and documented setup, permissions, commands, limits and troubleshooting in `docs/TERMUX_BRIDGE_V2.md`.
 - Receiver commands require the per-install token; values/output are bounded to prevent oversized broadcasts.
 - Static source and packaging checks completed. A full Gradle build and real Termux/device round-trip remain required before declaring device acceptance.
+
+
+## Detection workflow and floating tile sizing update
+
+- More-menu action tiles now use consistent dimensions and centered two-line labels; Remove last step and Functions & Values have balanced line breaks.
+- Reworked the screen-detection dialog for readable high-contrast labels, fields, hints and action descriptions.
+- Detection can now tap a matched text/image, call a saved function when matched, set a named value when matched, wait for a target, or branch by skipping steps when absent.
+- Existing text recognition, image-template selection, and ActionStore serialization are retained. Device verification remains required.
